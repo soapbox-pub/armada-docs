@@ -23,8 +23,8 @@ read what you send. This section explains what replaces each of those.
   costs you to lose one.
 - **Relays** — where events actually live, why there is more than one, and what
   a relay can and cannot see.
-- **Communities** — Concord: encrypted streams that need no host, and how
-  membership, invites and rekeying work without one.
+- **Communities** — Concord: encrypted communities, and how membership,
+  invites and rekeying work.
 - **Servers** — the other mode: NIP-29 relay-hosted servers, for operators who
   want to run something.
 - **Voice and video** — how calls get set up, and what the broker in the middle

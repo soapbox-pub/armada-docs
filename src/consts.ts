@@ -30,7 +30,7 @@ export const SITE_TITLE = "Armada Docs";
  * are both in the first clause rather than trailing off the end.
  */
 export const SITE_DESCRIPTION =
-  "How Armada works and how to self-host it. Documentation for the encrypted, serverless communities that run on Nostr relays — no host required.";
+  "How Armada works and how to self-host it. Documentation for the end-to-end encrypted communities that run on Nostr relays.";
 
 /**
  * The social card. Absolute URLs only: X, Discord, Slack and iMessage do not
