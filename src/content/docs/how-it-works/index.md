@@ -1,6 +1,6 @@
 ---
 title: How it works
-description: How Armada's encrypted, hostless communities work — keys, relays and the Concord protocol underneath them.
+description: How Armada's encrypted communities work — keys, relays and the Concord protocol underneath them.
 sidebar:
   # "Overview", not the page's own title: it sits inside a group already
   # labelled "How it works", and repeating it reads as a broken nav.
