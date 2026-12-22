@@ -25,7 +25,8 @@ A link starts only once someone who can manage the channel approves it on Armada
 
 Text, replies, edits, deletes, reactions, typing and attachments go both ways,
 and the bridge catches up after downtime. Private and read-only channels go from
-Armada to Discord only.
+Armada to Discord only, unless Discord members have
+[a role](#communities-that-approve-members) that can post there.
 
 ## [i/wrench] Set it up
 
@@ -85,10 +86,11 @@ You need Docker with Compose, and a domain with an HTTPS proxy.
 and every bridge stops working for good.
 :::
 
-## [i/app-window] Show it in your app
+## [i/app-window] Use it in your app
 
 Add the portal to [your Armada's configuration](/self-hosting/configuration/) and
-restart. **Import a Discord server** then appears where people add communities.
+restart. **Import a Discord server**, where people add communities, then uses your
+portal instead of the public one.
 
 ```toml title="/etc/armada/armada.toml"
 [web.env]

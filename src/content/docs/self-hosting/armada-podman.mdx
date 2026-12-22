@@ -87,7 +87,7 @@ Calls never go through the proxy, so 7881 and 7882 must reach the machine itself
 
 ## [i/arrow-left-right] Set up the proxy
 
-It must pass WebSocket upgrades, allow 100 MB request bodies, and append the
+It must pass WebSocket upgrades, allow 100 MiB request bodies, and append the
 visitor's address to `X-Forwarded-For`. In Caddy:
 
 ```text title="Caddyfile"
@@ -96,8 +96,9 @@ armada.example.com {
 }
 ```
 
-If Caddy is itself behind Cloudflare, pass on the visitor Cloudflare names.
-Otherwise every visitor shares one set of rate limits:
+With Cloudflare's proxy (the orange cloud) in front of Caddy, that is all. With a
+Cloudflare tunnel, also pass on the visitor Cloudflare names, or every visitor
+shares one set of rate limits:
 
 ```text title="Caddyfile"
 armada.example.com {

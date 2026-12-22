@@ -9,7 +9,8 @@ import WireView from "../../../components/mock/WireView.astro";
 
 **Servers can't read your messages, open your files or listen to your calls.**
 Your device scrambles them before sending, and only the people in the chat can
-unscramble them. This is true even if you run the server yourself.
+unscramble them. This is true even if you run the server yourself. The exception is
+[relay-based servers](#servers-that-arent-encrypted), which aren't encrypted.
 
 <WireView />
 
@@ -49,7 +50,7 @@ not what it says. Servers are the same.
 
 | Server | It can tell | It can't tell |
 | --- | --- | --- |
-| [i/waypoints] Relay | When a message arrived, and roughly how long it is | What it says, who wrote it, or which community it's from |
+| [i/waypoints] Relay | When a message arrived, roughly how long it is, and who a direct message is for | What it says, who wrote it, or which community it's from |
 | [i/flower-2] Media server | How big a file is, and which account uploaded it | What the file is. It has no key to open it |
 | [i/app/hub] Voice server | How many people are in a call, and when | What anyone says or shows, or their names |
 | [i/app/hive] iroh relay | Which devices are connected in a peer-to-peer call, and when | What anyone says or shows, or their names |
@@ -57,6 +58,9 @@ not what it says. Servers are the same.
 
 A relay can also notice that one chat is busier than another. It can't tell which
 chat it is.
+
+Some older Nostr apps can only receive an older kind of direct message. Armada asks
+before sending one, because relays can see who wrote it as well as who it's for.
 
 **Your IP address.** Every website and server you connect to sees this number,
 which hints at roughly where you are. Armada's servers see it too. A VPN or Tor
@@ -66,10 +70,20 @@ hides it.
 
 - [i/circle-user] **Your profile.** Your name, picture and who you follow are public,
   so people can find you.
+- [i/compass] **Communities on Discover.** Listing a community publishes its invite
+  link, so anyone can join and read it.
 - [i/link] **Pictures linked from other websites.** To show one, Armada loads it from
-  that website, which then sees your IP address. You can prevent this in
+  that website, which then sees your IP address. In communities, Armada waits for
+  you to press **Load** if it doesn't know the site. You can hide your address in
   **[i/settings] Settings › [i/shield-check] Privacy & safety** by turning on a proxy,
   which fetches pictures for you.
+
+## [i/server] Servers that aren't encrypted
+
+Armada can also open **relay-based servers**, such as Buzz workspaces. You add one
+with its web address or its own invite. They work like most chat apps: whoever runs
+the server can read what is posted there. Communities you create in Armada are
+always encrypted.
 
 ## [i/users] What people in the chat can see
 

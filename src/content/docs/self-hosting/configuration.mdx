@@ -32,8 +32,8 @@ BLOSSOM_SERVERS = "https://armada.example.com/,https://blossom.ditto.pub/"
 | [i/flower-2] `BLOSSOM_SERVERS` | Media servers, where pictures and files are stored. The first is tried first |
 | [i/app/hub] `CONCORD_AV_SERVERS` | Voice servers. Empty turns them off |
 | [i/app/hive] `CONCORD_IROH_RELAYS` | Relays for peer-to-peer calls |
-| [i/si/discord] `BRIDGE_PORTAL_URL` | Your [Discord bridge](/self-hosting/discord-bridge/) portal. Unset hides Discord import |
-| [i/shield] `BLOCKLIST_AUTHORS` | Whose blocklists the app follows |
+| [i/si/discord] `BRIDGE_PORTAL_URL` | Your [Discord bridge](/self-hosting/discord-bridge/) portal. Unset, the app offers Armada's public portal, which refuses requests from other sites. Set it to `""` to hide Discord import |
+| [i/shield] `BLOCKLIST_AUTHORS` | Whose blocklists the app follows. Setting it replaces the default, which is your server's own [bans](/self-hosting/operating/) and Soapbox's |
 
 These are defaults. People can change relays, media servers and the voice server
 in Settings. Nothing here is secret, because every visitor's browser reads it.
@@ -90,8 +90,9 @@ updating the app from here.
 | Social card | `public/og.png` |
 | Colours | `builtinThemes` in `src/themes.ts`: background, text and primary. The rest are derived |
 
-`npm run build` uses Rust for peer-to-peer calls and Mini App multiplayer.
-Without it the build still works, with those two switched off.
+You need Node.js 22 or newer. `npm run build` also uses Rust, `wasm-pack` and clang
+for peer-to-peer calls and Mini App multiplayer. Without Rust or `wasm-pack` the
+build still works, with those two switched off.
 
 Armada is [AGPL-3.0](https://gitworkshop.dev/soapbox.pub/relay.ngit.dev/armada).
 If you run a modified version for others, you must offer them its source.
