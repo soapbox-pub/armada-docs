@@ -1,0 +1,15 @@
+---
+/**
+ * A group of rows on one cut-corner card, as the app draws Settings: a
+ * small-caps heading over a `chrome` panel, its rows parted by a gap.
+ */
+interface Props {
+  title?: string;
+}
+const { title } = Astro.props;
+---
+
+<div class="rows not-content">
+  {title && <p class="rows-title">{title}</p>}
+  <div class="rows-card"><slot /></div>
+</div>

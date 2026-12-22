@@ -1,192 +1,107 @@
 /*
- * Starlight, retinted to Armada.
+ * Starlight, laid out as the Armada app.
  *
- * Starlight draws its whole UI from a fixed set of `--sl-*` variables, so
- * theming it is a mapping exercise rather than a pile of overrides: point each
- * one at the corresponding Armada token from `theme.css` and the sidebar, nav,
- * search, tables, admonitions and code frames all follow.
+ * The app is a set of `chrome` panels floating on the page with a 12px gutter:
+ * the channel list on the left, a header bar over the content, the member list
+ * on the right. Here those are the sidebar, the top bar and "On this page".
  *
- * Two rules worth keeping to when editing this file:
- *
- *   1. `--sl-color-gray-*` runs light-to-dark IN THE CURRENT THEME, not in
- *      absolute lightness — gray-1 is the brightest text on dark and the
- *      darkest on light. Starlight uses the high numbers as SURFACES, so they
- *      must stay opaque; a translucent value there shows the page background
- *      through dropdowns and mobile menus.
- *   2. Only remap. Resist restyling Starlight's components directly: an
- *      upgrade rewrites their markup, and a selector written against it is a
- *      silent regression rather than a build failure.
+ * Starlight's own rules are in `@layer starlight.*`, so nothing in this
+ * unlayered file needs `!important`. Colours go through the `--sl-*` variables
+ * where one exists. `--sl-color-gray-*` runs from text to surface IN THE
+ * CURRENT THEME, and the high numbers must stay opaque: menus are drawn on them.
  */
 
 :root,
 :root[data-theme="dark"] {
-  /* Text and surfaces, brightest to deepest. */
   --sl-color-white: hsl(var(--foreground));
   --sl-color-gray-1: hsl(var(--foreground));
-  --sl-color-gray-2: hsl(42 30% 78%);
+  --sl-color-gray-2: hsl(42 30% 82%);
   --sl-color-gray-3: hsl(var(--muted-foreground));
   --sl-color-gray-4: hsl(260 12% 42%);
   --sl-color-gray-5: hsl(var(--secondary));
-  --sl-color-gray-6: hsl(260 22% 13%);
+  --sl-color-gray-6: hsl(var(--chrome));
   --sl-color-gray-7: hsl(var(--card));
   --sl-color-black: hsl(var(--background));
 
-  /* The rose blade. `accent-high` is what links and active nav are drawn in,
-     so it has to clear contrast on the violet-black sea — the primary itself
-     is a fill color and reads muddy as body-sized text. */
   --sl-color-accent-low: hsl(330 45% 20%);
   --sl-color-accent: hsl(var(--primary));
-  --sl-color-accent-high: hsl(330 90% 80%);
+  --sl-color-accent-high: hsl(330 90% 74%);
 
-  --sl-color-bg: hsl(var(--background));
-  --sl-color-bg-nav: hsl(var(--chrome));
-  --sl-color-bg-sidebar: hsl(var(--chrome));
-  --sl-color-bg-inline-code: hsl(var(--secondary));
-  --sl-color-bg-accent: hsl(var(--primary));
-
-  --sl-color-hairline: hsl(var(--chrome-divider));
-  --sl-color-hairline-light: hsl(var(--chrome-divider));
-  --sl-color-hairline-shade: hsl(var(--chrome-deep));
 }
 
 :root[data-theme="light"] {
   --sl-color-white: hsl(var(--foreground));
   --sl-color-gray-1: hsl(var(--foreground));
   --sl-color-gray-2: hsl(260 25% 26%);
-  --sl-color-gray-3: hsl(var(--muted-foreground));
+  --sl-color-gray-3: hsl(260 21% 42%);
   --sl-color-gray-4: hsl(260 18% 62%);
-  --sl-color-gray-5: hsl(260 30% 88%);
-  --sl-color-gray-6: hsl(var(--secondary));
+  --sl-color-gray-5: hsl(260 30% 86%);
+  --sl-color-gray-6: hsl(var(--chrome));
   --sl-color-gray-7: hsl(260 30% 95%);
   --sl-color-black: hsl(var(--background));
 
   --sl-color-accent-low: hsl(330 60% 90%);
   --sl-color-accent: hsl(var(--primary));
   --sl-color-accent-high: hsl(330 80% 36%);
+}
+
+:root,
+:root[data-theme] {
+  --sl-font: var(--font-sans);
+  --sl-font-mono: var(--font-mono);
 
   --sl-color-bg: hsl(var(--background));
   --sl-color-bg-nav: hsl(var(--chrome));
   --sl-color-bg-sidebar: hsl(var(--chrome));
   --sl-color-bg-inline-code: hsl(var(--secondary));
   --sl-color-bg-accent: hsl(var(--primary));
+  --sl-color-hairline: transparent;
+  --sl-color-hairline-light: transparent;
+  --sl-color-hairline-shade: transparent;
 
-  --sl-color-hairline: hsl(var(--chrome-divider));
-  --sl-color-hairline-light: hsl(var(--chrome-divider));
-  --sl-color-hairline-shade: hsl(var(--chrome-divider));
+  /* The bar (3rem) and the gutter above and below it. */
+  --sl-nav-height: calc(3rem + 2 * var(--gutter));
+  /* The app's 16rem channel list and its two gutters. */
+  --sl-sidebar-width: calc(16rem + 2 * var(--gutter));
+  --sl-content-width: 44rem;
+  --sl-text-h1: 2rem;
+  --sl-text-h2: 1.4375rem;
+  --sl-text-h3: 1.125rem;
 }
 
-:root {
-  --sl-font: var(--font-sans);
-  --sl-font-mono: var(--font-mono);
-
-  /*
-   * The semantic colors behind asides, badges and the like.
-   *
-   * Starlight derives each one's three shades from a HUE, so overriding the
-   * five hues retints the whole set and leaves its lightness/saturation math —
-   * which is what keeps the light and dark variants legible — alone. Overriding
-   * the fifteen `--sl-color-*` triples instead would work today and break
-   * quietly the first time upstream adjusts those curves.
-   *
-   * The mapping is to Armada's own tokens: `note` becomes the phosphor-cyan
-   * wake, `tip` the success green, `caution` the gilt of the body text, `danger`
-   * the destructive red, and `purple` (badges) the rose blade. A default-blue
-   * note on this violet-black palette was the one thing on a docs page that
-   * looked like it came from another site.
-   */
-  --sl-hue-blue: 180;
-  --sl-hue-green: 142;
-  --sl-hue-orange: 42;
-  --sl-hue-red: 0;
-  --sl-hue-purple: 330;
+/* The app's `.clip-panel`: a container's corner is the shape of the control in
+   it, grown by the padding between them. */
+.page > .header,
+.sidebar-pane,
+.right-sidebar,
+mobile-starlight-toc nav,
+.rows-card,
+.starlight-aside,
+.sl-markdown-content table:not(:where(.not-content *)),
+.pagination-links a {
+  --cut: 0.993rem;
+  border: 0;
+  border-radius: 1.05rem;
+  clip-path: polygon(
+    var(--cut) 0,
+    100% 0,
+    100% calc(100% - var(--cut)),
+    calc(100% - var(--cut)) 100%,
+    0 100%,
+    0 var(--cut)
+  );
+  background-color: hsl(var(--chrome));
 }
 
-/*
- * The hull. Armada's chrome is near-sharp (`--radius-chrome`, 3px) while
- * content surfaces stay soft — the tension between a framed hull and round
- * content is the app's posture, and a docs site with pill-shaped chrome
- * reads as a different product.
- */
-.site-title {
-  font-family: var(--font-mono);
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  text-transform: lowercase;
-}
-
-/*
- * Page titles in mono, like every heading on the landing page and in the app's
- * own surfaces. Deliberately h1 only: the body of a docs page is prose to be
- * read at length, and monospace subheads all the way down costs more in
- * legibility than the brand echo is worth.
- */
-.content-panel h1#_top {
-  font-family: var(--font-mono);
-  letter-spacing: -0.02em;
-}
-
-/*
- * Hero pages (frontmatter `hero`, which Starlight marks with `data-has-hero`).
- *
- * Starlight's own hero puts the title beside the image on a wide viewport and
- * left-aligns it. A page that has to announce itself wants the opposite —
- * centered, with the title as the biggest thing on the screen — so the
- * two-column rule is unwound and the type is scaled up. All of Starlight's hero
- * styles are in `@layer starlight.core`, so this unlayered block wins outright
- * and none of it needs `!important`.
- */
-[data-has-hero] .hero {
-  padding-block: clamp(2rem, 6vw, 4rem) 1rem;
-}
-
-[data-has-hero] .hero .stack {
-  text-align: center;
-}
-
-[data-has-hero] .hero .copy {
-  align-items: center;
-}
-
-[data-has-hero] .hero .actions {
-  justify-content: center;
-}
-
-[data-has-hero] .hero h1 {
-  font-family: var(--font-mono);
-  font-size: clamp(2rem, 7vw, 3.5rem);
-  font-weight: 700;
-  letter-spacing: -0.03em;
-  text-wrap: balance;
-}
-
-[data-has-hero] .hero .tagline {
-  max-width: 44ch;
-  text-wrap: pretty;
-}
-
-@media (min-width: 50rem) {
-  /* One column, not Starlight's 7fr/4fr split: the mark belongs above the
-     title here, the way it does on the landing page. */
-  [data-has-hero] .hero {
-    grid-template-columns: 100%;
-  }
-
-  [data-has-hero] .hero > :is(img, .hero-html) {
-    order: 0;
-    width: min(100%, 8rem);
-  }
-}
-
-/*
- * Starlight's hero buttons, reshaped to the app's cut-corner control.
- *
- * `.sl-link-button` is a pill (`border-radius: 999rem`), which is the one shape
- * Armada's UI never uses — the whole posture is a beveled hull. This restates
- * the geometry from `controls.css` rather than reusing the class, because the
- * markup is Starlight's and the frontmatter has no way to add a class to it.
- */
-.sl-link-button {
+/* The app's `.clip-corner-lg`: a control, or a tile. */
+.sidebar-content li a,
+.expressive-code .frame pre,
+starlight-tabs [role="tablist"],
+starlight-tabs [role="tab"],
+site-search button[data-open-modal],
+starlight-menu-button button {
   --cut: 0.7rem;
+  border: 0;
   border-radius: 0.55rem;
   clip-path: polygon(
     var(--cut) 0,
@@ -196,11 +111,495 @@
     0 100%,
     0 var(--cut)
   );
-  font-family: var(--font-sans);
+}
+
+/* ── Top bar ─────────────────────────────────────────────────────────── */
+
+/* The page passes behind the bar, not through the gaps around it. */
+.page::before {
+  content: "";
+  position: fixed;
+  z-index: var(--sl-z-index-toc);
+  inset: 0 0 auto;
+  height: calc(var(--sl-nav-height) - var(--gutter) / 2);
+  background: hsl(var(--background));
+}
+
+.page > .header {
+  inset: var(--gutter) var(--gutter) auto;
+  width: auto;
+  height: 3rem;
+  padding: 0 0.5rem;
+}
+
+.topbar {
+  display: flex;
+  height: 100%;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.topbar-home {
+  display: flex;
+  padding: 0.375rem;
+}
+
+.topbar-title {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  align-items: center;
+  gap: 0.5rem;
+  color: hsl(var(--foreground));
+  font-weight: 600;
+}
+.topbar-title svg {
+  flex-shrink: 0;
+  color: hsl(var(--muted-foreground));
+}
+.topbar-title span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.topbar-get {
+  display: none;
+}
+
+/* The app's `.field` well. */
+site-search button[data-open-modal] {
+  height: 2rem;
+  background: hsl(var(--foreground) / 0.05);
+  color: hsl(var(--muted-foreground));
+}
+site-search button[data-open-modal]:hover {
+  background: hsl(var(--foreground) / 0.08);
+  color: hsl(var(--foreground));
+}
+
+starlight-menu-button button,
+:root[data-theme="light"] starlight-menu-button button,
+starlight-menu-button[aria-expanded="true"] button {
+  inset-inline-end: calc(var(--gutter) + 0.5rem);
+  background: hsl(var(--secondary));
+  box-shadow: none;
+  color: hsl(var(--foreground));
+}
+
+@media (max-width: 49.99rem) {
+  .page > .header {
+    padding-inline-end: calc(var(--sl-menu-button-size) + 1rem);
+  }
+}
+
+@media (min-width: 50rem) {
+  [data-has-sidebar] .page > .header {
+    inset-inline-start: var(--sl-sidebar-width);
+    padding-inline: 0.75rem 0.5rem;
+  }
+  [data-has-sidebar] .topbar-home {
+    display: none;
+  }
+  .topbar-get {
+    display: inline-flex;
+  }
+  site-search button[data-open-modal] {
+    width: 15rem;
+    max-width: none;
+  }
+}
+
+/* ── Channel list ────────────────────────────────────────────────────── */
+
+.sidebar-pane {
+  inset: var(--sl-nav-height) var(--gutter) var(--gutter);
+  width: auto;
+  scrollbar-width: none;
+  scrollbar-gutter: auto;
+}
+
+.sidebar-content {
+  min-height: 0;
+  gap: 0;
+  padding: 0.5rem;
+}
+
+.side-head {
+  display: flex;
+  min-height: 2.5rem;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 0.5rem;
+  padding-inline: 0.5rem;
+  color: hsl(var(--foreground));
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.side-list {
+  flex: 1;
+  overflow-y: auto;
+  padding-block: 0.75rem;
+  scrollbar-width: none;
+}
+
+.side-foot {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.5rem;
+  color: hsl(var(--muted-foreground));
+  font-size: 0.875rem;
+}
+.side-foot a {
+  color: inherit;
+  text-decoration: none;
+}
+.side-foot a:hover {
+  color: hsl(var(--foreground));
+}
+
+/* A category: small caps, its chevron in the icon column. */
+.sidebar-content summary {
+  flex-direction: row-reverse;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  padding: 0.375rem 0.5rem;
+  color: hsl(var(--muted-foreground));
+}
+.sidebar-content summary .large {
+  color: inherit;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.sidebar-content summary .caret {
+  width: 1rem;
+  height: 1rem;
+}
+
+.sidebar-content ul ul li {
+  margin: 0;
+  border: 0;
+  padding: 0;
+}
+
+/* A channel. */
+.sidebar-content li a {
+  display: flex;
+  min-height: 2rem;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.25rem 0.5rem;
+  color: hsl(var(--muted-foreground));
+  font-size: 0.9375rem;
+}
+.sidebar-content li a::before {
+  content: "";
+  width: 1rem;
+  height: 1rem;
+  flex-shrink: 0;
+  background: currentColor;
+  /* Lucide's `hash`, the app's channel icon. */
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M4 9h16M4 15h16M10 3 8 21M16 3l-2 18'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.sidebar-content li a:hover,
+.sidebar-content li a:focus-visible {
+  background: hsl(var(--accent) / 0.6);
+  color: hsl(var(--foreground));
+}
+.sidebar-content li a[aria-current="page"] {
+  background: hsl(var(--primary));
+  color: hsl(var(--primary-foreground));
   font-weight: 500;
 }
 
-/* `minimal` is the text-only variant, which a bevel would look clipped on. */
-.sl-link-button.minimal {
-  clip-path: none;
+@media (pointer: coarse) {
+  .sidebar-content li a {
+    min-height: 2.75rem;
+  }
+}
+
+@media (min-width: 50rem) {
+  .sidebar-pane {
+    inset: var(--gutter) auto var(--gutter) var(--gutter);
+    width: 16rem;
+  }
+}
+
+/* ── On this page ────────────────────────────────────────────────────── */
+
+/* Below 72rem this is an empty box around the fixed bar, which it would clip. */
+@media (max-width: 71.99rem) {
+  .right-sidebar {
+    clip-path: none;
+  }
+}
+
+@media (min-width: 72rem) {
+  .right-sidebar {
+    top: var(--sl-nav-height);
+    right: var(--gutter);
+    width: 15rem;
+    height: auto;
+    max-height: calc(100vh - var(--sl-nav-height) - var(--gutter));
+    padding: 0;
+  }
+  .right-sidebar-panel {
+    padding: 0.875rem 1rem;
+  }
+  .right-sidebar-panel .sl-container {
+    width: auto;
+    max-width: none;
+  }
+  .right-sidebar-panel h2 {
+    color: hsl(var(--muted-foreground));
+    font-size: 0.6875rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+}
+
+mobile-starlight-toc nav {
+  top: var(--sl-nav-height);
+  inset-inline: var(--gutter);
+}
+mobile-starlight-toc .toggle {
+  border: 0;
+  background: hsl(var(--secondary));
+}
+mobile-starlight-toc .dropdown {
+  margin: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+
+@media (min-width: 50rem) {
+  mobile-starlight-toc nav {
+    inset-inline-start: var(--sl-content-inline-start, var(--gutter));
+  }
+}
+
+/* ── Content ─────────────────────────────────────────────────────────── */
+
+.content-panel:first-child:not(:last-child) {
+  padding-top: 1rem;
+  padding-bottom: 0;
+}
+.content-panel h1 {
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.sl-markdown-content :is(h2, h3):not(:where(.not-content *)) {
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.sl-markdown-content h2:not(:where(.not-content *)) {
+  margin-top: 0.75em;
+}
+
+.sl-markdown-content code:not(:where(.expressive-code *)),
+.row code {
+  border-radius: 0.3rem;
+  background: hsl(var(--secondary));
+  padding: 0.125rem 0.3125rem;
+  font-family: var(--font-mono);
+  font-size: 0.875em;
+  overflow-wrap: anywhere;
+}
+
+/* Tables read as rows on a panel, a gap of the page between them. */
+.sl-markdown-content table:not(:where(.not-content *)) {
+  display: table;
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9375rem;
+}
+.sl-markdown-content :is(th, td):not(:where(.not-content *)) {
+  border: 0;
+  padding: 0.75rem 1rem;
+  overflow-wrap: anywhere;
+}
+/* Starlight takes the outer padding off, for a table with no panel behind it. */
+.sl-markdown-content :is(th, td):first-child:not(:where(.not-content *)) {
+  padding-inline-start: 1rem;
+}
+.sl-markdown-content :is(th, td):last-child:not(:where(.not-content *)) {
+  padding-inline-end: 1rem;
+}
+.sl-markdown-content tbody tr:not(:where(.not-content *)) {
+  border-top: 2px solid hsl(var(--background));
+}
+.sl-markdown-content th:not(:where(.not-content *)) {
+  color: hsl(var(--muted-foreground));
+  font-size: 0.6875rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+/* Code: the downloads page's command well. */
+.expressive-code .frame {
+  box-shadow: none;
+}
+.expressive-code .frame.is-terminal:not(.has-title) .header {
+  display: none;
+}
+
+/* Under a filename the block's top-left corner meets the tab, so it stays square. */
+.expressive-code .frame.has-title pre {
+  border-start-start-radius: 0;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%);
+}
+
+/* Tabs: the app's segmented switch, as on Discover. */
+starlight-tabs [role="tablist"] {
+  width: fit-content;
+  padding: 0.25rem;
+  background: hsl(var(--chrome));
+}
+starlight-tabs .tab > [role="tab"] {
+  min-height: 2rem;
+  padding: 0 0.875rem;
+  box-shadow: none;
+  color: hsl(var(--muted-foreground));
+  font-size: 0.9375rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+starlight-tabs .tab > [role="tab"]:hover {
+  color: hsl(var(--foreground));
+}
+starlight-tabs .tab > [role="tab"][aria-selected="true"] {
+  background: hsl(var(--primary));
+  color: hsl(var(--primary-foreground));
+  font-weight: 500;
+}
+@media (pointer: coarse) {
+  starlight-tabs .tab > [role="tab"] {
+    min-height: 2.75rem;
+  }
+}
+
+/* Asides: a tinted panel with the app's icon colours. */
+.starlight-aside {
+  --tone: var(--accent2);
+  padding: 0.875rem 1rem;
+  background-color: hsl(var(--tone) / 0.1);
+}
+.starlight-aside--tip {
+  --tone: var(--success);
+}
+.starlight-aside--caution {
+  --tone: var(--warning);
+}
+.starlight-aside--danger {
+  --tone: var(--destructive);
+}
+.starlight-aside__content a:not(:where(.not-content *)) {
+  color: var(--sl-color-text-accent);
+}
+.starlight-aside__title {
+  color: hsl(var(--foreground));
+  font-size: 1rem;
+}
+.starlight-aside__title svg {
+  color: hsl(var(--tone));
+}
+
+/* Rows (`Rows.astro`), as in the app's Settings. */
+.rows {
+  margin-block: 1.5rem;
+}
+.rows-title {
+  margin: 0 0 0.375rem;
+  padding-inline: 1rem;
+  color: hsl(var(--muted-foreground));
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  color: hsl(var(--foreground));
+  text-decoration: none;
+}
+.row + .row {
+  border-top: 2px solid hsl(var(--background));
+}
+a.row {
+  transition: background-color 0.15s ease;
+}
+a.row:hover,
+a.row:focus-visible {
+  outline: none;
+  background: hsl(var(--accent) / 0.5);
+}
+.row-icon {
+  display: flex;
+  width: 2rem;
+  height: 2rem;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.55rem;
+  background: hsl(var(--tone) / 0.15);
+  color: hsl(var(--tone));
+}
+.tone-primary {
+  --tone: var(--primary);
+}
+.tone-accent2 {
+  --tone: var(--accent2);
+}
+.tone-success {
+  --tone: var(--success);
+}
+.tone-warning {
+  --tone: var(--warning);
+}
+.tone-muted {
+  --tone: var(--muted-foreground);
+}
+.row-body {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.125rem;
+}
+.row-title {
+  font-size: 0.9375rem;
+  font-weight: 500;
+  line-height: 1.3;
+}
+.row-text {
+  color: var(--sl-color-gray-3);
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+.row-text p {
+  margin: 0;
+}
+.row-chevron {
+  flex-shrink: 0;
+  color: hsl(var(--muted-foreground) / 0.7);
+}
+
+.pagination-links a {
+  box-shadow: none;
+}
+.pagination-links a:hover {
+  background-color: hsl(var(--secondary));
+}
+.pagination-links .link-title {
+  font-size: 1.0625rem;
+  font-weight: 600;
 }

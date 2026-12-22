@@ -1,0 +1,74 @@
+---
+title: How Armada works
+description: Keys instead of accounts, relays that only carry ciphertext, and communities whose membership is a shared key. A plain-language tour of Armada.
+sidebar:
+  label: Overview
+---
+
+import Row from "../../../components/docs/Row.astro";
+import Rows from "../../../components/docs/Rows.astro";
+
+Armada is a community chat app: channels, roles, threads, voice and invites. It
+is open source, end-to-end encrypted, and runs on [Nostr](https://github.com/nostr-protocol/nostr)
+relays. Servers still carry your messages, but none of them can read a message,
+list a community's members, or decide who is in charge.
+
+## Your account is a key
+
+Signing up makes a key pair. The public half is who you are, and the private
+half signs what you do. No company holds the account, so nobody can suspend it,
+and nobody can reset it either.
+
+:::caution[Back up your key]
+Whoever has the private key is you. If you lose it and have no backup, the
+account is gone, along with any community you own.
+:::
+
+The same key works on web, desktop and mobile, and in other Nostr apps. Your
+settings and list of communities are stored encrypted on relays, which is how
+they reach your other devices.
+
+## Relays carry the messages
+
+A relay is a server that stores events and hands them to whoever asks. Armada
+uses several at once, so one going down doesn't take your communities with it.
+
+- **Home relays** hold your account: profile, follows, settings.
+- **A community's relays** hold its messages. The list belongs to the community
+  and comes with the invite, so members use the same ones wherever they signed up.
+
+Both are under **Settings › Relays** and the community's own settings.
+
+## A community is a shared key
+
+Communities use the [Concord protocol](https://concordprotocol.org).
+
+- **Having the key makes you a member.** An invite link carries it in the part
+  after the `#`, which browsers never send to a server.
+- **Signatures decide who is in charge.** Every role, grant and ban is signed,
+  and each member's app checks that it traces back to the owner.
+- **Removing someone can mean changing the key.** A ban hides them at once.
+  Giving everyone else a new key is what stops them reading on.
+
+Private channels have keys of their own, given only to the people let in.
+
+Because it is a protocol, the same community opens in
+[other Concord apps](https://concordprotocol.org/clients/) too.
+
+## Files go to media servers
+
+Pictures and files are uploaded to [Blossom](/self-hosting/blossom/) servers,
+which store them by hash. In a community or a direct message they are encrypted
+first. Public things, such as your profile picture, are not.
+
+<Rows title="Keep reading">
+  <Row icon="key" tone="primary" title="What each server sees" href="/how-it-works/privacy/">
+    What leaks, and to whom.
+  </Row>
+  <Row icon="phone" tone="success" title="Calls" href="/how-it-works/calls/">
+    Voice, video and screen sharing.
+  </Row>
+  <Row icon="server" tone="accent2" title="Self-hosting" href="/self-hosting/">
+    Run the servers yourself.
+  </Row>
+</Rows>

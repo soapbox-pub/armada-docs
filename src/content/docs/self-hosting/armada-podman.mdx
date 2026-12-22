@@ -1,0 +1,175 @@
+---
+title: armada-podman
+description: Run armada-stack in a rootless Podman container as a systemd user service, either directly on the internet or behind Caddy, nginx or a Cloudflare tunnel.
+---
+
+import { Steps, Tabs, TabItem } from "@astrojs/starlight/components";
+
+[armada-podman](https://gitworkshop.dev/chad@chadwick.site/relay.ngit.dev/armada-podman)
+packages [armada-stack](/self-hosting/armada-stack/) as a container that runs as
+an ordinary user, with a read-only filesystem and no capabilities. The build
+compiles nothing. It downloads the release binary and checks its sha256.
+
+You need systemd and Podman 4.4 or newer.
+
+## Choose how it is reached
+
+| | Direct | Behind a proxy |
+| --- | --- | --- |
+| HTTPS | armada, with Let's Encrypt | Your proxy or tunnel |
+| Ports from the internet | 80, 443, 7881/tcp, 7882/udp | 7881/tcp, 7882/udp |
+| Setting | None, the default | `ARMADA_TLS=off` |
+
+Behind a proxy, armada listens on port 8080. Keep that port off the internet.
+Calls never go through the proxy, so 7881 and 7882 must reach the machine itself.
+
+## Install
+
+<Steps>
+
+1. **Point your domain** at the machine, or at the proxy. Do this first: a
+   resolver asked too early remembers "no such name" for a while.
+
+2. **Get the files and build the image.**
+
+   ```sh
+   git clone https://relay.ngit.dev/npub1scvyzz02ayma34hesz62pdrd5nhsmxp74hjq8msmfs9khh3r3drsnw68d8/armada-podman.git
+   cd armada-podman
+   podman build -t armada-stack .
+   ```
+
+3. **Prepare the host.** This needs root, once.
+
+   <Tabs syncKey="reach">
+     <TabItem label="Direct">
+
+     ```sh
+     sudo scripts/host-setup.sh "$USER"
+     ```
+
+     </TabItem>
+     <TabItem label="Behind a proxy">
+
+     ```sh
+     sudo scripts/host-setup.sh --no-ports "$USER"
+     ```
+
+     </TabItem>
+   </Tabs>
+
+   It raises the UDP buffers calls need and lets your services run while you're
+   logged out. Without `--no-ports` it also lets every user on the machine bind
+   ports 80 and up.
+
+4. **Install the service.**
+
+   ```sh
+   mkdir -p ~/.config/containers/systemd
+   cp quadlet/armada.container quadlet/armada.volume ~/.config/containers/systemd/
+   $EDITOR ~/.config/containers/systemd/armada.container
+   ```
+
+   Set `ARMADA_DOMAIN`. Behind a proxy, also uncomment `ARMADA_TLS=off`. If the
+   proxy is on another machine, uncomment `ARMADA_LISTEN` and
+   `ARMADA_TRUST_PROXY` too.
+
+5. **Start it.**
+
+   ```sh
+   systemctl --user daemon-reload
+   systemctl --user start armada
+   journalctl --user -u armada -f
+   ```
+
+   It starts on boot from then on.
+
+</Steps>
+
+## Set up the proxy
+
+It must pass WebSocket upgrades, allow 100 MB request bodies, and append the
+visitor's address to `X-Forwarded-For`. In Caddy:
+
+```text title="Caddyfile"
+armada.example.com {
+	reverse_proxy 127.0.0.1:8080
+}
+```
+
+If Caddy is itself behind Cloudflare, pass on the visitor Cloudflare names.
+Otherwise every visitor shares one set of rate limits:
+
+```text title="Caddyfile"
+armada.example.com {
+	reverse_proxy 127.0.0.1:8080 {
+		header_up X-Forwarded-For {http.request.header.Cf-Connecting-Ip}
+	}
+}
+```
+
+## Check it
+
+```sh
+curl -s https://armada.example.com/_armada/status.json
+```
+
+It says `downloading` with a count, then `live`.
+
+## Settings
+
+Set these as `Environment=` lines in `armada.container`.
+
+| Variable | What it does |
+| --- | --- |
+| `ARMADA_DOMAIN` | The domain. Required. |
+| `ARMADA_TLS` | `acme` (default) or `off` |
+| `ARMADA_EMAIL` | Contact address for Let's Encrypt |
+| `ARMADA_NODE_IP` | Public address for calls, behind a NAT |
+| `ARMADA_LISTEN` | Listen address, instead of the default |
+| `ARMADA_TRUST_PROXY` | `true` to believe `X-Forwarded-For` from another machine |
+| `ARMADA_TOR` | `off` for no Tor and no onion address |
+
+For anything else in [Configuration](/self-hosting/configuration/), mount your
+own file at `/etc/armada/armada.toml`. The variables are then ignored, so set
+`public_url` in it, and keep `storage_dir = "/var/lib/armada"`.
+
+## Commands, backups and upgrades
+
+armada's commands run inside the container:
+
+```sh
+podman exec armada armada onion
+```
+
+Stop it before a backup, so the database is copied whole:
+
+```sh
+systemctl --user stop armada
+podman volume export systemd-armada -o armada-backup.tar
+systemctl --user start armada
+```
+
+A new release is a new image. `armada upgrade` isn't used here.
+
+```sh
+scripts/bump.sh
+podman build -t armada-stack .
+systemctl --user restart armada
+```
+
+## Networking
+
+The service uses the host's network. Calls send thousands of UDP packets a
+second, and armada's limits and bans go by each visitor's real address. Avoid
+`slirp4netns` and user-defined networks, which make every visitor look like one.
+
+In an unprivileged LXC, such as on Proxmox, set `nesting=1`, build with
+`podman build --network host`, and see the
+[README](https://gitworkshop.dev/chad@chadwick.site/relay.ngit.dev/armada-podman)
+for the user ID ranges.
+
+:::note[What has been tested]
+Running behind Caddy and a Cloudflare tunnel has been tested, including after a
+reboot. Getting a real Let's Encrypt certificate from inside the container, and a
+call's audio end to end, have not. Try a call before you invite people.
+:::

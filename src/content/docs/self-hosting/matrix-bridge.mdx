@@ -1,0 +1,171 @@
+---
+title: Matrix bridge
+description: Run the Armada Matrix bridge on your homeserver. Link a Matrix room to an Armada channel, or mirror a whole community as a Matrix space.
+---
+
+import { Steps } from "@astrojs/starlight/components";
+
+[armada-matrix-bridge](https://gitworkshop.dev/alexgleason.me/git.shakespeare.diy/armada-matrix-bridge)
+is a Matrix appservice. It can link rooms you already have to Armada channels, or
+mirror a whole community as a Matrix space.
+
+Everyone keeps their own identity: each Armada member is a Matrix user, and each
+Matrix user posts to Armada under a key of their own.
+
+:::caution[Bridged messages leave the encryption]
+The bridge reads what it carries, and in an unencrypted room so does your
+homeserver. Nothing crosses until someone who can manage channels approves it on
+Armada.
+:::
+
+## What crosses
+
+Messages, replies, threads, attachments, reactions, edits, deletes and typing go
+both ways. Armada polls arrive as text. Calls, zaps and Mini Apps don't cross.
+
+## Set it up
+
+You need a homeserver you administer (a recent Synapse), PostgreSQL and Rust.
+
+<Steps>
+
+1. **Build it.**
+
+   ```sh
+   git clone https://git.shakespeare.diy/npub1q3sle0kvfsehgsuexttt3ugjd8xdklxfwwkh559wxckmzddywnws6cd26p/armada-matrix-bridge.git
+   cd armada-matrix-bridge
+   cargo build --release
+   cp config.example.toml config.toml
+   ```
+
+2. **Create a database**, then edit `config.toml`. Make the secret with
+   `openssl rand -hex 32`.
+
+   ```toml title="config.toml"
+   [homeserver]
+   url = "https://matrix.example.com"
+   server_name = "example.com"
+
+   [appservice]
+   url = "http://127.0.0.1:8789"
+   bind = "127.0.0.1:8789"
+
+   [database]
+   url = "postgres://armada:password@127.0.0.1/armada_matrix_bridge"
+
+   [bridge]
+   master_secret = "64-hex-characters"
+
+   [permissions]
+   "*" = "user"
+   "@you:example.com" = "bridge"
+   ```
+
+3. **Register it with Synapse.**
+
+   ```sh
+   ./target/release/armada-matrix-bridge -c config.toml generate-registration
+   ```
+
+   ```yaml title="homeserver.yaml"
+   app_service_config_files:
+     - /path/to/registration.yaml
+   ```
+
+   Synapse has to be able to read that file. Restart it.
+
+4. **Run the bridge.**
+
+   ```sh
+   ./target/release/armada-matrix-bridge -c config.toml
+   ```
+
+   `deploy/` has a systemd unit and a Dockerfile.
+
+</Steps>
+
+:::danger[Back up the secret]
+`master_secret` makes every Matrix user's Armada key and seals the stored
+community keys. Lose it and those identities are gone. With encryption on, back
+up the `crypto/` directory too.
+:::
+
+## Link a room
+
+The usual way. Your Matrix room keeps its name, settings and permissions.
+
+<Steps>
+
+1. On Armada, invite the bridge to the community. This prints its key:
+
+   ```sh
+   ./target/release/armada-matrix-bridge -c config.toml whoami
+   ```
+
+2. On Matrix, invite `@armadabot:example.com` to the room, not to its space, and
+   send `!armada link`. You must be a moderator there with the `bridge`
+   permission. The bot replies with a code.
+
+3. On Armada, post the code in the channel within 24 hours. You need
+   **Manage channels**.
+
+   ```text
+   /bridge link <code>
+   ```
+
+</Steps>
+
+## Mirror a community
+
+Send the bot a direct message with an invite link:
+
+```text
+bridge https://armada.buzz/invite/…
+```
+
+It joins and replies with a code. Once someone posts `/bridge approve <code>` in
+the community, the bot builds a space with a room for each channel and keeps the
+two in step. A private channel is left out until someone posts `/bridge include`
+in it.
+
+## Commands on Armada
+
+| Command | What it does |
+| --- | --- |
+| `/bridge status` | Shows what is bridged |
+| `/bridge unlink` | Unlinks this channel's room |
+| `/bridge include`, `/bridge exclude` | Adds or removes this channel, for a mirrored community |
+| `/bridge role <name>` | Picks the role Matrix users get |
+| `/bridge revoke` | Stops the bridge for the whole community |
+
+If your community approves people before they post, Matrix users need a role as
+well. The one set here is used, or one named "Matrix" or "Bridged". The bridge
+needs a role with **Manage roles**, ranked above it.
+
+## Encrypted rooms
+
+The bridge can take part in encrypted Matrix rooms. Turn it on in both places:
+
+```toml title="config.toml"
+[encryption]
+enabled = true
+default = true   # encrypt the rooms it creates
+```
+
+```yaml title="homeserver.yaml"
+experimental_features:
+  msc2409_to_device_messages_enabled: true
+  msc3202_transaction_extensions: true
+  msc4190_enabled: true
+```
+
+## Managing it
+
+The operator's commands run on the bridge's machine, and need no Matrix admin
+account:
+
+```sh
+armada-matrix-bridge -c config.toml list
+armada-matrix-bridge -c config.toml status <community>
+armada-matrix-bridge -c config.toml unbridge <community>
+```

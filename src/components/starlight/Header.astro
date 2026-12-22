@@ -1,0 +1,21 @@
+---
+/** The app's channel header: a `#`, the page's name, then the tools. */
+import Search from "@astrojs/starlight/components/Search.astro";
+import { Hash } from "@lucide/astro";
+
+import { LINKS } from "../../consts";
+
+const { entry } = Astro.locals.starlightRoute;
+---
+
+<div class="topbar">
+  <a class="topbar-home" href="/" aria-label="Armada Docs home">
+    <img src="/logo.svg" width="28" height="28" alt="" />
+  </a>
+  <span class="topbar-title" aria-hidden="true">
+    <Hash size={18} />
+    <span>{entry.data.title}</span>
+  </span>
+  <Search />
+  <a class="btn btn-primary btn-sm topbar-get" href={LINKS.app}>Open Armada</a>
+</div>

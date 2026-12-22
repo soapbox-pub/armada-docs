@@ -1,154 +1,69 @@
 ---
 title: Self-hosting Armada
-description: Host the Armada web client on your own domain. Everything under it — relays, media servers, voice — is shared Nostr infrastructure you can run too, for everyone rather than for yourself.
+description: Run your own Armada. One binary serves the web app, a relay, encrypted uploads, push and calls, directly on a server or in a rootless Podman container.
 sidebar:
-  label: Introduction
-  order: 1
-# h2 only. The h3s here are card titles, which are labels on a surface rather
-# than places anyone navigates to.
-tableOfContents:
-  maxHeadingLevel: 2
-hero:
-  # The crest, drawn in text — the same rose sail over a cyan wake the app's
-  # logo is, in the same monospace grid the landing page's ocean is drawn on.
-  # `image.html` is the only hook Starlight's hero gives us.
-  image:
-    html: |
-      <pre class="ascii-mark hero-mark" aria-hidden="true"><b>    /\</b>
-      <b>   /  \</b>
-      <b>  / /\ \</b>
-      <b> /_/  \_\</b>
-      ~~~~~~~~~~~
-       ~~~~~~~~~
-        ~~~~~~~</pre>
-  tagline: The app is the part you host. Everything under it is public infrastructure — some of which you might run too.
-  actions:
-    - text: Host the web app
-      link: /self-hosting/web-app/
-      icon: right-arrow
-      variant: primary
-    - text: The full walkthrough
-      link: https://soapbox.pub/blog/how-to-self-host-armada
-      icon: external
-      variant: minimal
+  label: Choose a setup
 ---
 
-import Callout from "../../../components/docs/Callout.astro";
-import Card from "../../../components/docs/Card.astro";
-import Cards from "../../../components/docs/Cards.astro";
-import Cta from "../../../components/docs/Cta.astro";
-import Section from "../../../components/docs/Section.astro";
+import Row from "../../../components/docs/Row.astro";
+import Rows from "../../../components/docs/Rows.astro";
 
-<Section mark="ship">
+**armada-stack** is everything Armada needs in one program, on one domain. You
+don't need a database, a reverse proxy or Docker.
 
-## Start with the web app
+<Rows title="Pick one">
+  <Row icon="server" tone="primary" title="armada-stack" href="/self-hosting/armada-stack/">
+    On a Linux server of its own. One command, about a minute.
+  </Row>
+  <Row icon="container" tone="accent2" title="armada-podman" href="/self-hosting/armada-podman/">
+    The same program in a rootless container, for a machine that does other things.
+  </Row>
+</Rows>
 
-The client is a static site: a `Dockerfile`, an nginx container, your own
-domain and TLS in front of it. Nothing else on this page is required to reach
-that — a client on your domain, pointed at relays that already exist, is a
-complete self-hosted Armada and has no database to babysit.
+## What you get
 
-It is also the only piece where hosting it yourself changes what *your* users
-get: your name, your colors, your defaults, and a build nobody else can push to.
+| Part | What it does |
+| --- | --- |
+| Web app | Armada at your domain, kept up to date by itself |
+| Relay | Stores communities, direct messages and profiles |
+| Blossom server | Stores encrypted attachments |
+| Calls | LiveKit and its broker, built in |
+| Push | Notifications while the app is closed |
+| HTTPS and Tor | A Let's Encrypt certificate and an onion address |
 
-<div class="btn-row">
-  <a class="btn btn-primary" href="/self-hosting/web-app/">Host the web app</a>
-</div>
+## What you need
 
-</Section>
+- A Linux machine, x86_64 or ARM64. 2 CPUs and 4 GB of RAM is plenty to start.
+- A domain or subdomain, such as `armada.example.com`.
+- These ports open to the internet:
 
-<Section mark="relay">
+| Port | For |
+| --- | --- |
+| 80/tcp, 443/tcp | The site, the relay and uploads |
+| 7881/tcp, 7882/udp | Calls. Without them calls connect and stay silent |
 
-## The rest is already decentralized
+## What hosting changes
 
-Underneath the client are three kinds of server, and Armada treats every one of
-them as a URL rather than as a home. They are all defaults, all editable in
-Settings, and all plural.
+You choose the name, the default servers and how long things are kept. You don't
+get to read your users' communities, because the relay holds only ciphertext.
 
-<Cards>
-<Card title="Relays">
+People don't have to use your site to use your server. The regular Armada apps
+can add your relay under **Settings › Relays**, your voice server under
+**Settings › Voice**, and join the same communities. An invite link on your
+domain opens in the browser, since the installed apps only claim `armada.buzz`
+links.
 
-Carry the events. Armada ships with a couple and there are hundreds more, run by
-people who have never heard of your community.
+:::tip[Keep more than one relay]
+A community on a single relay disappears when that relay does. The default setup
+lists yours next to Armada's public ones. Leave it that way unless you have a
+reason not to.
+:::
 
-</Card>
-<Card title="Media servers">
-
-Hold attachments as content-addressed blobs. In a Concord community they are
-encrypted before upload, so the server stores ciphertext it cannot open.
-
-</Card>
-<Card title="Voice brokers">
-
-Issue a ticket for one LiveKit room. The broker never learns which community it
-belongs to, and the audio is end-to-end encrypted anyway.
-
-</Card>
-</Cards>
-
-Which means a member can change any of them and still be in the same
-community — and, symmetrically, that running one of them yourself buys you no
-authority over anybody. That is the trade: infrastructure you can leave is
-infrastructure that cannot hold you.
-
-</Section>
-
-<Section mark="beacon">
-
-## Run something public
-
-So the interesting reason to run a relay, a media server or a voice broker is
-not your own community. It is that these are the commons Nostr actually runs
-on, and they are maintained by a few hundred people worldwide. A relay you
-stand up carries other people's events. A Blossom server you stand up holds
-other people's pictures. Neither asks who sent them.
-
-<Cards>
-<Card href="/self-hosting/relay/" title="Nostr relay">
-
-The load-bearing one. Store and forward events for anybody who connects.
-
-</Card>
-<Card href="/self-hosting/blossom/" title="Blossom server">
-
-Blobs by SHA-256. The cheapest useful thing to run, and the one most short of
-operators.
-
-</Card>
-<Card href="/self-hosting/av-server/" title="Audio/video server">
-
-LiveKit plus a blind token broker, for voice and video that stays off anyone
-else's box.
-
-</Card>
-<Card href="/self-hosting/discord-bridge/" title="Discord bridge">
-
-Not infrastructure — a door. Bridge a Discord channel to an Armada one while a
-community moves.
-
-</Card>
-</Cards>
-
-<Callout mark="?">
-
-**Do not point your community at one relay you run.** A single relay is the one
-configuration that reintroduces the outage you left Discord to avoid. Run yours
-because the network is better with it, then use it *alongside* three others.
-
-</Callout>
-
-</Section>
-
-<Cta mark="fleet" signOff="carry someone else's traffic">
-
-## Build your own fleet
-
-Start with the client on your domain. Add a relay when you want the network to
-be one relay stronger, not when your community needs it — it doesn't.
-
-<div class="btn-row">
-  <a class="btn btn-primary" href="/self-hosting/web-app/">Host the web app</a>
-  <a class="btn btn-ghost" href="https://soapbox.pub/blog/how-to-self-host-armada">The full walkthrough</a>
-</div>
-
-</Cta>
+<Rows title="Add to it">
+  <Row icon="hash" tone="primary" title="Discord bridge" href="/self-hosting/discord-bridge/">
+    Link channels, or import a whole server.
+  </Row>
+  <Row icon="boxes" tone="success" title="Matrix bridge" href="/self-hosting/matrix-bridge/">
+    Link rooms, or mirror a community as a space.
+  </Row>
+</Rows>

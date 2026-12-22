@@ -96,9 +96,10 @@ const canonical = new URL(Astro.url.pathname, Astro.site ?? SITE_URL).href;
       Anti-flash theme bootstrap, mirroring the app's own `public/theme.js` and
       reading the SAME key Starlight's theme select writes. Inline and
       synchronous on purpose: a module script is deferred, which is a frame of
-      the wrong background on every load. Armada is a dark product, so an
-      unset preference resolves dark — the light theme is opt-in, not the
-      system default.
+      the wrong background on every load. An unset preference follows the
+      system, as Starlight's "Auto" does. The build moves it to its own file
+      (`scripts/externalize-inline-scripts.mjs`), since the host's CSP blocks
+      inline scripts.
     */}
     <script is:inline>
       (function () {
@@ -273,31 +274,5 @@ const canonical = new URL(Astro.url.pathname, Astro.site ?? SITE_URL).href;
         animation: armada-caret 1s step-end infinite;
       }
     </style>
-
-    {/*
-      Sections ease up as they enter the viewport. Driven by an
-      IntersectionObserver rather than by scroll position, so a section that is
-      never reached never animates — and anything that loses the observer (no
-      JS, an old browser) simply gets the resting state, because `[data-rise]`
-      is only made transparent once the script has confirmed it will be
-      un-hidden again.
-    */}
-    <script>
-      const rising = document.querySelectorAll<HTMLElement>("[data-rise]");
-      if (rising.length && "IntersectionObserver" in window) {
-        for (const el of rising) el.dataset.riseArmed = "";
-        const io = new IntersectionObserver(
-          (entries) => {
-            for (const entry of entries) {
-              if (!entry.isIntersecting) continue;
-              (entry.target as HTMLElement).dataset.riseIn = "";
-              io.unobserve(entry.target);
-            }
-          },
-          { rootMargin: "0px 0px -12% 0px" },
-        );
-        for (const el of rising) io.observe(el);
-      }
-    </script>
   </body>
 </html>

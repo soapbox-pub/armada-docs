@@ -1,0 +1,24 @@
+---
+/** The app's channel list: the community's name, its channels, and a foot. */
+import SidebarPersister from "@astrojs/starlight/components/SidebarPersister.astro";
+import SidebarSublist from "@astrojs/starlight/components/SidebarSublist.astro";
+import ThemeSelect from "@astrojs/starlight/components/ThemeSelect.astro";
+
+import { LINKS, SITE_TITLE } from "../../consts";
+
+const { sidebar } = Astro.locals.starlightRoute;
+---
+
+<a class="side-head" href="/">
+  <img src="/logo.svg" width="24" height="24" alt="" />
+  <span>{SITE_TITLE}</span>
+</a>
+<div class="side-list">
+  <SidebarPersister>
+    <SidebarSublist sublist={sidebar} />
+  </SidebarPersister>
+</div>
+<div class="side-foot">
+  <a href={LINKS.repo}>Source</a>
+  <ThemeSelect />
+</div>

@@ -1,154 +1,138 @@
 ---
 title: Discord bridge
-description: Run the Armada Discord bridge — two-way messages with per-user attribution, a portal to link channels, and the encryption tradeoff you are making by using it.
-sidebar:
-  label: Discord bridge
-  order: 6
-tableOfContents:
-  maxHeadingLevel: 2
+description: Run the Armada Discord bridge. Link Discord and Armada channels in both directions, or import a whole server, with your own portal and Discord application.
 ---
 
-import BigIdea from "../../../components/docs/BigIdea.astro";
-import Callout from "../../../components/docs/Callout.astro";
-import Card from "../../../components/docs/Card.astro";
-import Cards from "../../../components/docs/Cards.astro";
-import Cta from "../../../components/docs/Cta.astro";
-import Lede from "../../../components/docs/Lede.astro";
-import Section from "../../../components/docs/Section.astro";
-
-<Lede>
+import { Steps } from "@astrojs/starlight/components";
 
 [armada-discord-bridge](https://gitworkshop.dev/soapbox.pub/relay.ngit.dev/armada-discord-bridge)
-connects a Discord channel and an Armada channel in both directions, with each
-person's own name on both sides. It exists so a community can talk across the
-gap **before** anyone has to migrate.
+carries messages between Discord and Armada channels, with each person's own name
+on both sides. It can also build an Armada community from a Discord server:
+channels, roles, permissions and history.
 
-</Lede>
+There is a public one at [bridge.armada.buzz](https://bridge.armada.buzz). Run
+your own to use your own bot, or to keep the bridge's keys yourself.
 
-{/* `sea` rather than `bridge`, which the section below already carries: the
-    thesis is about the water the bridge crosses, not the span. */}
-<BigIdea mark="sea">
+:::caution[Bridged messages leave the encryption]
+Discord can read whatever is bridged to it, and so can whoever runs the bridge.
+A link starts only once someone who can manage the channel approves it on Armada.
+:::
 
-## A bridge is a hole
+## What crosses
 
-Anything mirrored into Discord is plaintext to Discord. That is not a bug in the
-bridge — it is what bridging *to a hosted service* means, and it is why linking
-a channel needs an in-channel confirmation from someone holding Manage
-Channels.
+Text, replies, edits, deletes, reactions, typing and attachments go both ways,
+and the bridge catches up after downtime. Private and read-only channels go from
+Armada to Discord only.
 
-</BigIdea>
+## Set it up
 
-<Section mark="bridge">
+You need Docker with Compose, and a domain with an HTTPS proxy.
 
-## What it does
+<Steps>
 
-<Cards>
-<Card title="Both ways">
+1. **Create a Discord application** in the
+   [developer portal](https://discord.com/developers/applications).
 
-Text, long-message splitting, replies, edits, deletes, reactions and typing
-indicators, plus catch-up backfill after downtime.
+   - Under **OAuth2**, copy the client ID and secret, and add the redirect
+     `https://bridge.example.com/api/auth/discord/callback`.
+   - Under **Bot**, copy the token and turn on **Message Content Intent**.
 
-</Card>
-<Card title="Per-user identity">
+2. **Get the code.**
 
-Discord messages arrive in Armada signed by a puppet key derived per Discord
-user, so each person keeps one stable identity. Armada messages arrive in
-Discord through a webhook wearing their kind-0 name and avatar.
+   ```sh
+   git clone https://relay.ngit.dev/npub1scvyzz02ayma34hesz62pdrd5nhsmxp74hjq8msmfs9khh3r3drsnw68d8/armada-discord-bridge.git
+   cd armada-discord-bridge
+   ```
 
-</Card>
-<Card title="Attachments">
+3. **Write `.env`.** Make the seal key with `openssl rand -hex 32`.
 
-Re-hosted to a [Blossom server](/self-hosting/blossom/) when one is configured,
-with a CDN link as the fallback.
+   ```ini title=".env"
+   PORTAL_SEAL_KEY=64-hex-characters
+   PORTAL_BASE_URL=https://bridge.example.com
+   DISCORD_CLIENT_ID=...
+   DISCORD_CLIENT_SECRET=...
+   DISCORD_TOKEN=...
+   BLOSSOM_SERVER=https://blossom.ditto.pub,https://blossom.primal.net
+   INVITE_BASE_URL=https://armada.example.com
+   ```
 
-</Card>
-<Card title="Server import">
+4. **Let your Armada use it.** The import wizard in the app calls the portal from
+   your site's address, so the portal has to allow that address:
 
-Mint a whole Armada community from a Discord server — channels, roles and
-grants — with genesis signed by the owner's own key in their browser, then
-backfill the history.
+   ```yaml title="docker-compose.override.yml"
+   services:
+     portal:
+       environment:
+         PORTAL_ALLOWED_ORIGINS: https://armada.example.com
+   ```
 
-</Card>
-</Cards>
+5. **Start it**, with Postgres:
 
-</Section>
+   ```sh
+   docker compose up -d --build portal
+   ```
 
-<Section mark="ship">
+6. **Point your proxy** at port 8787. Compose publishes that port on every
+   interface, so block it from the internet.
 
-## Run the portal
+</Steps>
 
-The portal is the interesting deployment: Discord OAuth, a setup wizard, the
-confirmation flow and a dashboard, running bridges in-process for however many
-communities use it. The runtime is [Bun](https://bun.sh); Postgres is the only
-other dependency.
+:::danger[Back up the seal key]
+`PORTAL_SEAL_KEY` protects every bridge's keys in the database. Lose or change it
+and every bridge stops working for good.
+:::
 
-```sh
-git clone nostr://soapbox.pub/relay.ngit.dev/armada-discord-bridge
-cd armada-discord-bridge
-npm install
-docker compose up -d postgres
+## Show it in your app
 
-DATABASE_URL=postgres://bridge:bridge@localhost:5432/bridge \
-PORTAL_SEAL_KEY=$(openssl rand -hex 32) \
-bun run packages/portal/src/index.ts
+Add the portal to [your Armada's configuration](/self-hosting/configuration/) and
+restart. **Import a Discord server** then appears where people add communities.
+
+```toml title="/etc/armada/armada.toml"
+[web.env]
+BRIDGE_PORTAL_URL = "https://bridge.example.com"
 ```
 
-Build the SPA once with `vite build packages/portal/web`; the API then serves
-`web/dist` itself. It binds loopback and expects a TLS-terminating proxy in
-front of it.
+## Link a channel
 
-| Variable | |
+<Steps>
+
+1. Open the portal, sign in with Discord, and pick a server you manage.
+2. Add the bot and pair up the channels.
+3. Approve it on Armada, in the portal or by posting the code it gives you in the
+   channel. You need **Manage channels**.
+
+   ```text
+   /bridge confirm 0a1b2c3d
+   ```
+
+</Steps>
+
+Pause, resume and unlink bridges from the portal's dashboard.
+
+## Communities that approve members
+
+Discord members count as members. If your community approves people before they
+post, or opens channels by role, give them one:
+
+```text
+/bridge role Discord
+```
+
+Without this, a role named "Discord" or "Bridged" is used if there is one. The
+bridge needs a role with **Manage roles**, ranked above the one it gives out.
+
+## Settings
+
+| Variable | What it does |
 | --- | --- |
-| `DATABASE_URL` | **Required.** Postgres connection string. |
-| `PORTAL_SEAL_KEY` | **Required.** 64 hex chars. Seals key material at rest. |
-| `PORTAL_BASE_URL` | Public origin. Decides OAuth redirects and whether cookies are `Secure`. |
-| `DISCORD_CLIENT_ID`, `DISCORD_CLIENT_SECRET` | The OAuth application. |
-| `DISCORD_TOKEN` | Bot token, with the MESSAGE_CONTENT intent enabled. Without it no bridge can go live. |
-| `BLOSSOM_SERVER` | Where attachments are re-hosted. Empty leaves CDN links. |
-| `IMPORT_DEFAULT_RELAYS` | Relays for communities minted by an import. |
-| `PORTAL_DEV_LOGIN` | Fabricates a session for local work. It refuses to boot in production. |
+| `PORTAL_SEAL_KEY` | Encrypts stored keys. 64 lowercase hex characters. Required |
+| `PORTAL_BASE_URL` | The portal's public address |
+| `DISCORD_CLIENT_ID`, `DISCORD_CLIENT_SECRET` | Discord sign-in |
+| `DISCORD_TOKEN` | The bot. Without it no bridge runs |
+| `BLOSSOM_SERVER` | Where attachments are copied, in order of preference. Empty leaves Discord links |
+| `INVITE_BASE_URL` | The site used in invite links |
+| `IMPORT_DEFAULT_RELAYS` | Relays for imported communities, separated by commas |
+| `PORTAL_ALLOWED_ORIGINS` | Sites whose app may use this portal |
 
-<Callout>
-
-`PORTAL_SEAL_KEY` is permanent. Rotating it invalidates every sealed secret in
-the database — which is to say every bridge — so generate it once and back it up
-somewhere that is not the same disk.
-
-</Callout>
-
-There is also a standalone single-link bridge (`packages/bridge`), provisioned
-entirely from environment variables and started with `docker compose --profile
-bridge up`. It links one Discord channel to one Concord channel, with no portal
-and no web UI.
-
-</Section>
-
-<Section mark="decks">
-
-## Point Armada at it
-
-Build the client with `VITE_BRIDGE_PORTAL_URL` set to the portal's origin — see
-[the web app's configuration](/self-hosting/web-app/#configuration). It is empty
-by default, which hides every Discord affordance in the app; set it and the
-import buttons appear on the Add dialog, the welcome page, the Discover grid and
-community settings.
-
-The client never dials it. The URL is only the target of links a user clicks,
-and the import runs on the portal, which signs the resulting community with the
-user's own key and hands back an ordinary invite.
-
-</Section>
-
-<Cta mark="crest" signOff="hold the door open">
-
-## For the crossing, not for the destination
-
-The bridge is scaffolding: it lowers the cost of trying Armada while half your
-people are still on Discord. The point is to take it down afterwards.
-
-<div class="btn-row">
-  <a class="btn btn-primary" href="https://gitworkshop.dev/soapbox.pub/relay.ngit.dev/armada-discord-bridge">Read the source</a>
-  <a class="btn btn-ghost" href="/self-hosting/web-app/">Host the web app</a>
-</div>
-
-</Cta>
+The repository also has a single-channel bridge set up entirely by environment
+variables, for when you don't want a portal.

@@ -1,18 +1,13 @@
 /*
- * Buttons, shared by the landing page and the docs pages.
+ * Buttons and the cut-corner shapes, from the app's `button-variants.ts` and
+ * `index.css`. Shared by the landing page and the docs.
  *
- * The app's cut-corner control (`clip-corner-lg` in armada's `index.css`): a
- * beveled dueling-HUD panel rather than a rounded rectangle. Global rather than
- * scoped to one component because both the hand-written pages and the Starlight
- * pages use it, and two copies of a shape this specific is two things to keep in
- * step.
- *
- * The outline variant is translucent so whatever is behind it — the ASCII sea on
- * the landing page — stays faintly visible, which keeps the solid primary as the
- * only full-weight fill on a screen.
+ * Buttons are fill-only, as in the app: `clip-path` slices a border off along
+ * the two cut corners.
  */
 
-.btn {
+.btn,
+.sl-link-button {
   --cut: 0.7rem;
   display: inline-flex;
   align-items: center;
@@ -20,7 +15,7 @@
   gap: 0.5rem;
   min-height: 3rem;
   padding-inline: 1.5rem;
-  border: 1px solid hsl(var(--border));
+  border: 0;
   border-radius: 0.55rem;
   clip-path: polygon(
     var(--cut) 0,
@@ -30,43 +25,41 @@
     0 100%,
     0 var(--cut)
   );
-  background: hsl(var(--background) / 0.4);
-  color: hsl(var(--foreground));
+  background: hsl(var(--secondary));
+  color: hsl(var(--secondary-foreground));
   font-family: var(--font-sans);
   font-size: 1rem;
   font-weight: 500;
   text-decoration: none;
-  transition:
-    background-color 0.15s ease,
-    color 0.15s ease,
-    border-color 0.15s ease;
+  transition: background-color 0.15s ease;
 }
 
 .btn:hover {
-  background: hsl(var(--secondary));
-  color: hsl(var(--foreground));
+  background: hsl(var(--secondary) / 0.8);
+}
+
+.btn:focus-visible {
+  outline: 2px solid hsl(var(--foreground));
+  outline-offset: -4px;
 }
 
 .btn-primary {
-  border-color: transparent;
   background: hsl(var(--primary));
   color: hsl(var(--primary-foreground));
 }
 
 .btn-primary:hover {
   background: hsl(var(--primary) / 0.9);
-  color: hsl(var(--primary-foreground));
 }
 
-/* The counter-accent variant: a cyan hairline instead of a rose fill, for the
-   secondary half of a pair where an outline would read as disabled. */
-.btn-ghost {
-  border-color: hsl(var(--accent2) / 0.5);
-  color: hsl(var(--accent2));
+.btn-sm {
+  min-height: 2rem;
+  padding-inline: 0.875rem;
+  font-size: 0.875rem;
 }
 
-.btn-ghost:hover {
-  border-color: hsl(var(--accent2));
-  background: hsl(var(--accent2) / 0.1);
-  color: hsl(var(--accent2));
+@media (pointer: coarse) {
+  .btn-sm {
+    min-height: 2.75rem;
+  }
 }

@@ -1,0 +1,145 @@
+---
+title: armada-stack
+description: Install armada-stack on a Linux server with one command. Covers DNS, Cloudflare, the firewall, checking that it works, and running behind a reverse proxy.
+---
+
+import { Steps, Tabs, TabItem } from "@astrojs/starlight/components";
+
+[armada-stack](https://gitworkshop.dev/soapbox.pub/armada-stack) is one static
+binary, `armada`, run by systemd. The installer supports Debian 12, Ubuntu
+22.04, Fedora and RHEL 8, or later. For anything else, see
+[installing by hand](#installing-by-hand).
+
+## Install
+
+<Steps>
+
+1. **Point your domain at the server.** Add an `A` record with its IPv4 address,
+   and an `AAAA` record if it has IPv6. Then check it:
+
+   ```sh
+   dig +short armada.example.com
+   ```
+
+2. **Open the firewall.** If your host has a firewall of its own, open the same
+   ports there.
+
+   <Tabs syncKey="distro">
+     <TabItem label="Debian, Ubuntu">
+
+     ```sh
+     sudo ufw allow OpenSSH
+     sudo ufw allow 80/tcp
+     sudo ufw allow 443/tcp
+     sudo ufw allow 7881/tcp
+     sudo ufw allow 7882/udp
+     sudo ufw enable
+     ```
+
+     </TabItem>
+     <TabItem label="Fedora, RHEL">
+
+     ```sh
+     sudo firewall-cmd --permanent --add-service=http
+     sudo firewall-cmd --permanent --add-service=https
+     sudo firewall-cmd --permanent --add-port=7881/tcp
+     sudo firewall-cmd --permanent --add-port=7882/udp
+     sudo firewall-cmd --reload
+     ```
+
+     </TabItem>
+   </Tabs>
+
+3. **Run the installer** with your domain:
+
+   ```sh
+   curl -fsSL https://armada.buzz/install.sh | sudo sh -s -- armada.example.com
+   ```
+
+   It adds a package repository, installs `armada-stack`, writes your domain to
+   `/etc/armada/armada.toml`, and waits until the site answers over HTTPS.
+
+4. **Open your domain.** The first start downloads the web app, which takes half
+   a minute or so. The page shows its progress until then.
+
+</Steps>
+
+## Check it
+
+```sh
+# The relay describes itself
+curl -s -H 'Accept: application/nostr+json' https://armada.example.com/
+
+# The servers the web app is told to use
+curl -s https://armada.example.com/_armada/env.js
+
+# The logs
+sudo journalctl -u armada -f
+```
+
+Then make a call between two networks. If it connects but nobody can be heard,
+7881/tcp or 7882/udp is closed.
+
+## Cloudflare
+
+The proxy can be on or off. Off ("DNS only") is simplest. With it on:
+
+- Set SSL/TLS to **Full (strict)**.
+- Keep 7881/tcp and 7882/udp open on the server, because calls don't go through
+  Cloudflare.
+- The Free and Pro plans refuse uploads over 100 MB. Set
+  `max_blob_size = 100000000` under `[blossom]` so the app knows the real limit.
+
+## Behind a NAT
+
+On AWS, Google Cloud, Azure or a home network, the machine has only a private
+address. Tell calls which public one to use, then restart:
+
+```toml title="/etc/armada/armada.toml"
+[av]
+node_ip = "203.0.113.7"
+```
+
+## Behind a reverse proxy
+
+If something else already has ports 80 and 443, turn off `[tls]`. armada then
+listens on `127.0.0.1:8080`.
+
+```toml title="/etc/armada/armada.toml"
+storage_dir = "/var/lib/armada"
+public_url = "https://armada.example.com"
+
+[tls]
+acme = false
+```
+
+The proxy must pass WebSocket upgrades, allow 100 MB request bodies, and append
+the visitor's address to `X-Forwarded-For`. With Caddy, that is:
+
+```text title="Caddyfile"
+armada.example.com {
+	reverse_proxy 127.0.0.1:8080
+}
+```
+
+## Tor
+
+armada is also served at an onion address, made on first start. Print it with:
+
+```sh
+sudo armada onion
+```
+
+It can take a few minutes to become reachable. Calls aren't offered over it,
+since WebRTC can't go through Tor.
+
+## Installing by hand
+
+Without apt, dnf or systemd, download the static binary from the
+[latest release](https://pkg.soapbox.pub/releases/soapbox.pub/armada-stack/latest),
+check it against the sha256 listed there, and run it with a config file.
+[`INSTALL.md`](https://gitworkshop.dev/soapbox.pub/armada-stack) has each step,
+and how to build from source.
+
+Next: [configure it](/self-hosting/configuration/), then read about
+[upgrades, backups and bans](/self-hosting/operating/).

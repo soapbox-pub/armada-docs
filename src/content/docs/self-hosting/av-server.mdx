@@ -1,95 +1,63 @@
 ---
-title: Audio/video server
-description: Run Armada's voice and video stack — stock LiveKit plus a blind token broker that never learns which community a call belongs to.
-sidebar:
-  label: Audio/video server
-  order: 3
-tableOfContents:
-  maxHeadingLevel: 2
+title: Voice server
+description: Run a standalone voice and video server for Armada with armada-av, a blind token broker in front of LiveKit, and choose who uses it.
 ---
 
-import Callout from "../../../components/docs/Callout.astro";
-import Cta from "../../../components/docs/Cta.astro";
-import Lede from "../../../components/docs/Lede.astro";
-import Section from "../../../components/docs/Section.astro";
+:::note
+[armada-stack](/self-hosting/armada-stack/) already includes one. Run a separate
+one to put calls on their own machine or share it between sites.
+:::
 
-<Lede>
-
-The one piece that has to be a **real server**, because audio cannot travel the
-way messages do. Everything else in Armada is store-and-forward; a call is a
-live media path, and something has to sit in the middle of it.
-
-</Lede>
-
-<Section mark="levels">
-
-## What it is
-
-Stock [LiveKit](https://livekit.io), plus a small token broker in front of it.
-
-The broker checks that you hold the key to a channel and issues a ticket for one
-room. That is the whole of its knowledge: it never learns which community the
-room belongs to, who else is in it, or what it is called — and the audio is
-encrypted end to end under per-sender keys regardless, so LiveKit is forwarding
-packets it cannot open. The design is specified as
-[CORD-07](https://github.com/concord-protocol/concord).
-
-</Section>
-
-<Section mark="ship">
+[armada-av](https://gitworkshop.dev/chad@chadwick.site/relay.ngit.dev/armada-av)
+is a broker, [LiveKit](https://livekit.io) and HTTPS in one Compose file.
+[Calls](/how-it-works/calls/) explains what each does.
 
 ## Run it
 
 ```sh
-git clone nostr://chad@chadwick.site/relay.ngit.dev/armada-av
+git clone https://relay.ngit.dev/npub1scvyzz02ayma34hesz62pdrd5nhsmxp74hjq8msmfs9khh3r3drsnw68d8/armada-av.git
 cd armada-av/deploy/single
 cp .env.example .env
+docker run --rm livekit/livekit-server generate-keys
+```
+
+Put your domain and the two generated keys in `.env`:
+
+```ini title=".env"
+AV_DOMAIN=av.example.com
+LIVEKIT_API_KEY=...
+LIVEKIT_API_SECRET=...
+```
+
+```sh
 docker compose up -d
 ```
 
-Set `AV_DOMAIN` to the name people actually reach, and a LiveKit key pair from
-`docker run --rm livekit/livekit-server generate-keys`. Open 80, 443, **UDP
-7882 and TCP 7881**.
+Open 80/tcp, 443/tcp, 7881/tcp and 7882/udp.
 
-<Callout>
+## Check it
 
-Open TCP 7881, not just the UDP port — it is the fallback for networks that
-block UDP, and shutting it is the usual reason one person keeps dropping out.
-If you wire your own proxy, the LiveKit address is a bare `wss://av.example.com`,
-never with `/rtc`; the SDK appends that itself.
+```sh
+curl -si https://av.example.com/.well-known/concord/av | head -1
+```
 
-</Callout>
+It should answer `204`. If calls connect but stay silent, check 7882/udp. If one
+person keeps dropping, check 7881/tcp, the fallback for networks that block UDP.
 
-</Section>
+If you use your own proxy, LiveKit's address is `wss://av.example.com` with no
+`/rtc` on the end. The app adds that.
 
-<Section mark="decks">
+## Use it
 
-## Point Armada at it
+- **For one person:** **Settings › Voice**, for direct messages and communities
+  that set no voice server.
+- **For a community:** the community's settings, under **Voice servers**. Calls
+  there then use only those, which keeps everyone in one call.
+- **For everyone on your site:** `CONCORD_AV_SERVERS` in
+  [Configuration](/self-hosting/configuration/).
 
-In the app: **Settings → Voice → `https://av.example.com`**. That is per-user
-and takes effect immediately, so you can test a broker before anyone else
-touches it.
+## Who can use it
 
-To make it the default for a client you host, build with
-`VITE_CONCORD_AV_SERVERS` — see
-[the web app's configuration](/self-hosting/web-app/#configuration). As with
-every other server URL in Armada it stays editable afterwards; a user who
-prefers someone else's broker keeps working, in the same call.
-
-</Section>
-
-<Cta mark="beacon" signOff="carry the calls">
-
-## Worth running in public
-
-A voice broker is the piece of Nostr infrastructure with the fewest operators,
-because it is the only one that costs real bandwidth. It is also the one where
-running it teaches you the least about the people using it — which is exactly
-what makes it safe to offer to strangers.
-
-<div class="btn-row">
-  <a class="btn btn-primary" href="/self-hosting/web-app/">Host the web app</a>
-  <a class="btn btn-ghost" href="https://github.com/concord-protocol/concord">Read CORD-07</a>
-</div>
-
-</Cta>
+Anyone who has the address. The broker can't tell communities apart, so it can't
+allow only yours. It limits requests per address, and you can cap a room's size
+with `max_participants` in `livekit.yaml`.

@@ -1,95 +1,63 @@
 ---
 title: Nostr relay
-description: Whether to run your own relay, what a relay can and cannot see, and how to stand up ditto-relay or one of the lighter implementations.
-sidebar:
-  label: Nostr relay
-  order: 4
-tableOfContents:
-  maxHeadingLevel: 2
+description: Run a standalone Nostr relay for Armada with ditto-relay, what a relay needs to support to carry Armada communities, and how to use it from the app.
 ---
 
-import Callout from "../../../components/docs/Callout.astro";
-import Cta from "../../../components/docs/Cta.astro";
-import Lede from "../../../components/docs/Lede.astro";
-import Section from "../../../components/docs/Section.astro";
-
-<Lede>
-
-A relay stores events and hands them to whoever asks. Armada's communities ride
-across relays gift-wrapped, so a relay carrying yours holds **sealed envelopes
-addressed to nobody it can identify** — and it is not the only one holding them.
-
-</Lede>
-
-<Section mark="relay">
-
-## You probably do not need one
-
-Any Nostr relay carries an Armada community. [nostr.watch](https://nostr.watch)
-lists hundreds, run by people who have never heard of yours, and a community
-spread across a few of them survives any one of them going down.
-
-Running your own does not make the community yours, faster, or more private. It
-adds a machine you now have to keep online, and if you point your members at
-*only* that machine you have rebuilt the single point of failure you left
-Discord to escape.
-
-The good reasons are the public ones: the network is made of relays, and there
-are not many operators. Run one because other people's events should have
-somewhere to go.
-
-</Section>
-
-<Section mark="terminal">
+:::note
+[armada-stack](/self-hosting/armada-stack/) already includes a relay. Run a
+separate one for general Nostr use, for text search, or on its own machine.
+:::
 
 ## ditto-relay
 
-Soapbox runs [ditto-relay](https://gitlab.com/soapbox-pub/ditto-relay):
-AGPL-3.0, written for Bun, storing events in OpenSearch. It is the heavy
-option — full-text search (NIP-50), negentropy sync (NIP-77), expiration,
-protected events, Prometheus metrics — and it is what `relay.ditto.pub` is.
+[ditto-relay](https://gitworkshop.dev/soapbox.pub/ditto-relay) is Soapbox's
+relay, written in Rust with its database and full-text search built in.
 
-<Callout>
+```sh title="Debian, Ubuntu"
+sudo curl -fsSL -o /etc/apt/sources.list.d/ditto-relay.sources https://pkg.soapbox.pub/deb/soapbox.pub/ditto-relay/source
+sudo apt update
+sudo apt install ditto-relay
+```
 
-It ships no Dockerfile and no compose file, so you are writing the service
-definition and running an OpenSearch 2.x cluster yourself. Two settings catch
-everyone: `NOSTR_NSEC` must be the `nsec…` form, and the port is `13131`.
+```sh title="Fedora, RHEL"
+sudo curl -fsSL -o /etc/yum.repos.d/ditto-relay.repo https://pkg.soapbox.pub/rpm/soapbox.pub/ditto-relay/repo
+sudo dnf install ditto-relay
+```
 
-</Callout>
+Set its address, and let it get its own certificate:
 
-If you want a relay rather than a search engine, the small implementations are
-the better first box: [strfry](https://github.com/hoytech/strfry) (C++, LMDB,
-runs on almost nothing) and
-[nostr-rs-relay](https://github.com/scsibug/nostr-rs-relay) (Rust, SQLite) both
-carry Armada traffic without a cluster underneath them.
+```toml title="/etc/ditto-relay/ditto-relay.toml"
+url = "wss://relay.example.com/"
 
-</Section>
+[tls]
+enabled = true
+```
 
-<Section mark="decks">
+```sh
+sudo systemctl enable --now ditto-relay
+```
 
-## Point Armada at it
+For HTTPS it needs ports 80 and 443. To use a reverse proxy instead, leave out
+`[tls]` and forward to `127.0.0.1:13131`.
 
-Users add relays under **Settings → App relays**, and that list is theirs. To
-ship a default with a client you host, build with `VITE_APP_RELAYS` — see
-[the web app's configuration](/self-hosting/web-app/#configuration).
+## Other relays
 
-Note what the app relays are actually for: profiles, lists, and other ordinary
-Nostr traffic. A community's own traffic follows the relay list that travels
-with its invite — **Settings → Community relays** — so adding a relay to the app
-list is not how somebody joins your community.
+Any general-purpose relay can carry Armada communities, such as
+[strfry](https://github.com/hoytech/strfry) or
+[nostr-rs-relay](https://github.com/scsibug/nostr-rs-relay). Check that it:
 
-</Section>
+- accepts kind `1059` from keys it has never seen, since communities publish from
+  derived keys. A relay that only takes its members' events won't work.
+- passes on kind `21059`, used for typing and calls.
+- allows events of 64 KB and more.
 
-<Cta mark="beacon" signOff="keep a light on">
+## Use it
 
-## One more relay
+- **For one person:** **Settings › Relays › Home**.
+- **For a community:** the community's settings, under **Relays**. Members follow
+  along, and Armada copies the history over.
+- **For everyone on your site:** `RELAYS` in
+  [Configuration](/self-hosting/configuration/).
 
-Every client on Nostr benefits from a relay that stays up and takes anonymous
-reads. Yours does not have to be big, and it does not have to be about Armada.
-
-<div class="btn-row">
-  <a class="btn btn-primary" href="https://gitlab.com/soapbox-pub/ditto-relay">ditto-relay</a>
-  <a class="btn btn-ghost" href="https://nostr.watch">See who else is running one</a>
-</div>
-
-</Cta>
+Keep at least one of a community's current relays when you change them, or
+members who were offline may lose track of it.

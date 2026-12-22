@@ -27,7 +27,7 @@
   --popover: 260 22% 11%;
   --popover-foreground: 42 38% 90%;
   --primary: 330 90% 62%;
-  --primary-foreground: 222.2 84% 4.9%;
+  --primary-foreground: 0 0% 100%;
   --secondary: 260 22% 17%;
   --secondary-foreground: 42 38% 90%;
   --muted: 260 22% 17%;
@@ -39,6 +39,7 @@
   --destructive-foreground: 0 0% 95%;
   --success: 142 60% 35%;
   --success-foreground: 138 60% 94%;
+  --warning: 43 96% 56%;
   --border: 330 36% 30%;
   --input: 330 36% 30%;
   --ring: 330 90% 62%;
@@ -69,6 +70,7 @@
   --destructive-foreground: 210 40% 98%;
   --success: 142 72% 29%;
   --success-foreground: 138 60% 94%;
+  --warning: 32 95% 36%;
   --border: 330 40% 82%;
   --input: 330 40% 82%;
   --ring: 330 80% 52%;
@@ -78,11 +80,8 @@
 }
 
 :root {
-  /*
-   * The app's two-radii system. Shape carries meaning: soft for human/content
-   * surfaces ("the people"), near-sharp for structural chrome ("the hull").
-   */
-  --radius: 0.75rem;
+  /* The app's layout grid: panes float this far from the edges and each other. */
+  --gutter: 0.75rem;
   --radius-chrome: 0.1875rem;
 
   /*
@@ -184,32 +183,6 @@
   50%,
   100% {
     opacity: 0;
-  }
-}
-
-/* The scroll cue riding the swell. Transform only. */
-@keyframes armada-bob {
-  0%,
-  100% {
-    transform: translateY(0);
-    opacity: 0.55;
-  }
-  50% {
-    transform: translateY(0.4rem);
-    opacity: 1;
-  }
-}
-
-/* Sections easing up as they enter the viewport, driven by the IntersectionObserver
-   in `Landing.astro` rather than by scroll position, so nothing runs off-screen. */
-@keyframes armada-rise {
-  from {
-    opacity: 0;
-    transform: translateY(1.25rem);
-  }
-  to {
-    opacity: 1;
-    transform: none;
   }
 }
 

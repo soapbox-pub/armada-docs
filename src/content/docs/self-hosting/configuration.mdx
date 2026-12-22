@@ -1,0 +1,108 @@
+---
+title: Configuration
+description: Change the name, default relays, media servers and voice of a self-hosted Armada, or serve your own build of the web app, from armada.toml.
+---
+
+armada-stack reads `/etc/armada/armada.toml`. The installer's file is all it
+needs, and every other setting has a default.
+[`armada.example.toml`](https://gitworkshop.dev/soapbox.pub/armada-stack) lists
+them. After a change:
+
+```sh
+sudo systemctl restart armada
+```
+
+## What the web app uses
+
+By default the app gets your relay and Blossom server alongside Armada's public
+ones, and your server alone for calls. Override that under `[web.env]`:
+
+```toml title="/etc/armada/armada.toml"
+[web.env]
+APP_NAME = "Example Chat"
+RELAYS = "wss://armada.example.com,wss://relay.ditto.pub,wss://relay.dreamith.to"
+BLOSSOM_SERVERS = "https://armada.example.com/,https://blossom.ditto.pub/"
+```
+
+| Name | What it sets |
+| --- | --- |
+| `APP_NAME` | The app's name |
+| `RELAYS` | Every default relay: accounts, search, new communities, backups of each user's community list |
+| `BLOSSOM_SERVERS` | Default media servers. The first is preferred |
+| `CONCORD_AV_SERVERS` | Voice servers. Empty turns them off |
+| `CONCORD_IROH_RELAYS` | Relays for peer-to-peer calls |
+| `BRIDGE_PORTAL_URL` | Your [Discord bridge](/self-hosting/discord-bridge/) portal. Unset hides Discord import |
+| `BLOCKLIST_AUTHORS` | Whose blocklists the app follows |
+
+These are defaults. People can change relays, media servers and the voice server
+in Settings. Nothing here is secret, because every visitor's browser reads it.
+
+:::caution[Your relay alone]
+With only your relay in `RELAYS`, losing the server loses every user's list of
+communities. Search also finds nothing, since this relay has no text search.
+:::
+
+:::caution[Keep a public Blossom server]
+The built-in one accepts only encrypted files. Profile pictures, banners and
+custom emoji are public, so they need another server in `BLOSSOM_SERVERS`.
+:::
+
+## Your own build
+
+To change the logo, colours or code, build
+[the client](https://gitworkshop.dev/soapbox.pub/relay.ngit.dev/armada) and serve
+that instead:
+
+```sh
+git clone https://relay.ngit.dev/npub10qdp2fc9ta6vraczxrcs8prqnv69fru2k6s2dj48gqjcylulmtjsg9arpj/armada.git
+cd armada
+npm ci
+npm run build
+sudo mkdir -p /srv/armada
+sudo cp -r dist /srv/armada/
+```
+
+```toml title="/etc/armada/armada.toml"
+[web]
+dir = "/srv/armada/dist"
+```
+
+armada watches the directory and puts a new build live by itself. You take over
+updating the app from here.
+
+| Change | Where |
+| --- | --- |
+| Logo | `public/logo.svg` |
+| Social card | `public/og.png` |
+| Colours | `builtinThemes` in `src/themes.ts`: background, text and primary. The rest are derived |
+
+`npm run build` uses Rust for peer-to-peer calls and Mini App multiplayer.
+Without it the build still works, with those two switched off.
+
+Armada is [AGPL-3.0](https://gitworkshop.dev/soapbox.pub/relay.ngit.dev/armada).
+If you run a modified version for others, you must offer them its source.
+
+## Limits
+
+Relay, upload and rate limits are under `[relay]` and `[blossom]`. These are the
+ones worth knowing:
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| `[blossom] max_blob_size` | 100 MiB | Largest upload |
+| `[blossom] min_free_space` | 1 GiB | Refuses uploads that would leave less disk than this |
+| `[relay] max_connections_per_ip` | 50 | Raise it for an office behind one address |
+
+## LiveKit elsewhere
+
+To run calls on other machines, turn off the built-in LiveKit and list yours:
+
+```toml title="/etc/armada/armada.toml"
+[av]
+livekit = false
+
+[[av.nodes]]
+url = "wss://livekit.example.com"
+api_key = "APIxxxxxxxxxxxx"
+api_secret = "..."
+```

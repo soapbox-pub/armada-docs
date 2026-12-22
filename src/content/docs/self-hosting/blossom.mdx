@@ -1,116 +1,69 @@
 ---
 title: Blossom server
-description: Run a Blossom media server for Armada — blobs addressed by SHA-256, with the config that actually matters when the blobs arriving are encrypted.
-sidebar:
-  label: Blossom server
-  order: 5
-tableOfContents:
-  maxHeadingLevel: 2
+description: Run a standalone Blossom media server for Armada, and the two storage settings that decide whether encrypted attachments are accepted and how long they last.
 ---
 
-import Callout from "../../../components/docs/Callout.astro";
-import Cta from "../../../components/docs/Cta.astro";
-import Lede from "../../../components/docs/Lede.astro";
-import Section from "../../../components/docs/Section.astro";
+:::note
+[armada-stack](/self-hosting/armada-stack/) already includes a Blossom server, for
+encrypted files only. Run a separate one to host public files too, such as
+profile pictures, or to store files on S3.
+:::
 
-<Lede>
+[Blossom](https://github.com/hzrd149/blossom) servers store files by their
+SHA-256 hash. The same file has the same path on every server, so Armada can
+upload to several and use whichever answers.
 
-[Blossom](https://github.com/hzrd149/blossom) is where the pictures go. A server
-stores blobs and serves them back by their SHA-256 hash, with Nostr keys as the
-only identity — **the cheapest useful thing to run on this list**, and the one
-shortest of operators.
-
-</Lede>
-
-<Section mark="blossom">
-
-## What it holds
-
-Content, addressed by its own hash. `GET /<sha256>` returns the bytes; `PUT
-/upload` takes them, authorized by a signed kind-24242 event. Because the
-address *is* the hash, the same file uploaded twice is one blob, and a blob
-mirrored to a second server keeps the same URL path — which is why Armada
-uploads to several and treats none of them as the home.
-
-What a server holding Armada media can see is less than you would think. In a
-Concord community, attachments are encrypted client-side before upload and
-arrive as opaque `application/octet-stream` — community icons and banners
-included. The server stores ciphertext and a hash.
-
-</Section>
-
-<Section mark="ship">
-
-## Run it
+## Run blossom-server
 
 [blossom-server](https://github.com/hzrd149/blossom-server) is the reference
-implementation: Deno 2, Hono, SQLite or libSQL, with local-filesystem or
-S3-compatible storage.
+implementation.
 
 ```sh
 git clone https://github.com/hzrd149/blossom-server
 cd blossom-server
 cp config.example.yml config.yml
-docker compose up --build
 ```
 
-It listens on `3000`. Set `publicDomain` to the hostname it is reachable at — a
-bare hostname, no scheme — because that is what goes into the `url` of every
-blob descriptor it hands back, and what BUD-11 checks a `server` tag against.
-TLS goes on your proxy, as usual.
+**Change the storage rules before you start it.**
 
-| Key | Why you touch it |
+:::danger[The example config deletes attachments]
+Its rules remove files a week after they were last opened, or a month for
+images. Armada's encrypted attachments all arrive as `application/octet-stream`,
+so every one gets the one-week rule.
+:::
+
+To keep everything, replace the rules with an empty list:
+
+```yaml title="config.yml"
+publicDomain: "blossom.example.com"
+
+storage:
+  backend: local
+  local:
+    dir: ./data/blobs
+  rules: []
+```
+
+Then start it, and point an HTTPS proxy at port 3000:
+
+```sh
+docker compose up -d --build
+```
+
+## Settings to check
+
+| Setting | Why |
 | --- | --- |
-| `publicDomain` | The hostname in returned blob URLs. Wrong here means clients fetch from the wrong origin. |
-| `storage.backend` | `local` or `s3`. S3 can redirect `GET` to a `publicURL` instead of proxying bytes. |
-| `storage.rules` | Retention *and* an upload allowlist, matched by MIME glob. |
-| `upload.maxSize` | 2 GB by default, which is more generosity than most operators mean. |
-| `upload.requireAuth` | On by default. Leave it on unless you enjoy hosting other people's warez. |
-| `list.enabled` | `GET /list/:pubkey`, off by default. |
-| `media.enabled` | BUD-05 resize and transcode. Needs ffmpeg. |
+| `storage.rules` | Also decides what is accepted. Once there are any rules, a file that matches none is refused, so keep one for `"*"` or `application/octet-stream` |
+| `publicDomain` | The hostname in returned links, without `https://` |
+| `upload.maxSize` | 2 GB by default |
+| `upload.requireAuth` | Leave it on |
+| `upload.requirePubkeyInRule` | On, only the people listed in a rule can upload. Off, anyone with a Nostr key can |
 
-<Callout>
+## Use it
 
-**Watch the MIME rules if you serve Armada.** Once `storage.rules` is non-empty,
-anything whose type matches no rule is rejected with `415` — and encrypted
-attachments are `application/octet-stream`, not `image/*`. A tidy-looking
-image-and-video allowlist quietly breaks every upload in a community while
-leaving public Nostr posts working.
+- **For one person:** **Settings › Relays › Media**.
+- **For everyone on your site:** `BLOSSOM_SERVERS` in
+  [Configuration](/self-hosting/configuration/).
 
-For the same reason `media.enabled` buys nothing here: there is no image inside
-that blob to optimize.
-
-</Callout>
-
-</Section>
-
-<Section mark="decks">
-
-## Point Armada at it
-
-**Settings → Media servers** takes a list. A user's own servers are published as a
-kind-10063 list, so other Nostr clients pick them up too, and a toggle decides
-whether uploads also go to the app's defaults.
-
-To ship a default with a client you host, build with
-`VITE_APP_BLOSSOM_SERVERS` — see
-[the web app's configuration](/self-hosting/web-app/#configuration). Trailing
-slashes are fine; several servers are better than one, because Armada mirrors
-uploads across them and a blob that exists in two places survives one of them
-disappearing.
-
-</Section>
-
-<Cta mark="beacon" signOff="hold some bytes">
-
-## The easy one to volunteer for
-
-A relay is a commitment. A Blossom server is a disk, a proxy and a retention
-rule — and it serves every Nostr app, not just Armada.
-
-<div class="btn-row">
-  <a class="btn btn-primary" href="https://github.com/hzrd149/blossom-server">blossom-server</a>
-  <a class="btn btn-ghost" href="https://github.com/hzrd149/blossom">The BUDs</a>
-</div>
-
-</Cta>
+List more than one. Files go to all of them, and links use the first.

@@ -3,7 +3,8 @@ import sitemap from "@astrojs/sitemap";
 import starlight from "@astrojs/starlight";
 import { defineConfig } from "astro/config";
 
-import { LINKS, OG_IMAGE, SITE_DESCRIPTION, SITE_TITLE, SITE_URL } from "./src/consts";
+import externalizeInlineScripts from "./scripts/externalize-inline-scripts.mjs";
+import { OG_IMAGE, SITE_DESCRIPTION, SITE_TITLE, SITE_URL } from "./src/consts";
 
 export default defineConfig({
   /**
@@ -21,11 +22,20 @@ export default defineConfig({
    */
   trailingSlash: "always",
 
+  /** The page moved when armada-stack replaced the Docker build. */
+  redirects: { "/self-hosting/web-app/": "/self-hosting/configuration/" },
+
+  /**
+   * The host's CSP allows scripts and fonts only from files, so nothing may be
+   * inlined. `externalizeInlineScripts` does the same for inline scripts.
+   */
+  vite: { build: { assetsInlineLimit: 0 } },
+
   integrations: [
+    externalizeInlineScripts(),
     starlight({
       title: SITE_TITLE,
       description: SITE_DESCRIPTION,
-      logo: { src: "./src/assets/logo.svg", alt: "Armada" },
       favicon: "/favicon.svg",
 
       /**
@@ -36,8 +46,21 @@ export default defineConfig({
         "./src/styles/theme.css",
         "./src/styles/starlight.css",
         "./src/styles/controls.css",
-        "./src/styles/docs-page.css",
       ],
+
+      components: {
+        Header: "./src/components/starlight/Header.astro",
+        Sidebar: "./src/components/starlight/Sidebar.astro",
+      },
+
+      expressiveCode: {
+        styleOverrides: {
+          borderWidth: "0",
+          codeBackground: "hsl(var(--chrome))",
+          codeFontSize: "0.8125rem",
+          frames: { terminalBackground: "hsl(var(--chrome))", frameBoxShadowCssValue: "none" },
+        },
+      },
 
       /**
        * Starlight emits title/description/canonical and the basic Open Graph
@@ -70,11 +93,6 @@ export default defineConfig({
         },
       ],
 
-      social: [
-        { icon: "gitlab", label: "Source", href: LINKS.repo },
-        { icon: "external", label: "Armada", href: LINKS.app },
-      ],
-
       /**
        * Reads the git log, so it needs real commit history — a shallow clone
        * in CI (`fetch-depth: 1`) makes every page claim the same date. Fetch
@@ -82,19 +100,29 @@ export default defineConfig({
        */
       lastUpdated: true,
 
-      /**
-       * The two questions the site exists to answer, in the order a reader
-       * asks them. `autogenerate` means a new page appears in the nav by being
-       * written, with no second edit here to forget.
-       */
+      /** Listed by hand, since one directory feeds three groups. */
       sidebar: [
         {
           label: "How it works",
-          items: [{ autogenerate: { directory: "how-it-works" } }],
+          items: ["how-it-works", "how-it-works/privacy", "how-it-works/calls"],
         },
         {
           label: "Self-hosting",
-          items: [{ autogenerate: { directory: "self-hosting" } }],
+          items: [
+            "self-hosting",
+            "self-hosting/armada-stack",
+            "self-hosting/armada-podman",
+            "self-hosting/configuration",
+            "self-hosting/operating",
+          ],
+        },
+        {
+          label: "Bridges",
+          items: ["self-hosting/discord-bridge", "self-hosting/matrix-bridge"],
+        },
+        {
+          label: "Separate services",
+          items: ["self-hosting/relay", "self-hosting/blossom", "self-hosting/av-server"],
         },
       ],
     }),

@@ -9,7 +9,7 @@
 /**
  * The canonical origin, with no trailing slash.
  *
- * This is the ONE place the deployed URL is written down: `astro.config.mjs`
+ * This is the ONE place the deployed URL is written down: `astro.config.ts`
  * feeds it to `site`, which is what makes canonical links, `sitemap-index.xml`
  * and the absolute `og:image` URLs correct. A wrong value here does not fail
  * the build — it silently ships a sitemap and social cards pointing at a host
@@ -44,14 +44,8 @@ export const LINKS = {
   downloads: `${APP_URL}/downloads`,
   repo: "https://gitworkshop.dev/soapbox.pub/relay.ngit.dev/armada",
   issues: "https://gitworkshop.dev/soapbox.pub/relay.ngit.dev/armada/issues",
-  /**
-   * The relay Soapbox runs, and the one the self-hosting page points at.
-   *
-   * NOT `armada-relay`, which reads like the obvious choice and is marked
-   * deprecated/testing-only in its own README — its own advice is to point the
-   * client at some other NIP-29 relay instead.
-   */
-  relayRepo: "https://gitlab.com/soapbox-pub/ditto-relay",
-  concord: "https://github.com/concord-protocol/concord",
+  stackRepo: "https://gitworkshop.dev/soapbox.pub/armada-stack",
+  podmanRepo: "https://gitworkshop.dev/chad@chadwick.site/relay.ngit.dev/armada-podman",
+  concord: "https://concordprotocol.org",
   nostr: "https://github.com/nostr-protocol/nostr",
 } as const;
