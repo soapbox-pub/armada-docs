@@ -78,14 +78,47 @@ real_ip_header = "x-forwarded-for"
 
 ## [i/list-checks] Other relays
 
-Any general-purpose relay works with Armada communities, such as
+### Magnitude
+
+[Magnitude](https://github.com/VectorPrivacy/magnitude-relay) is a small, fast
+relay made for encrypted messages and communities like Armada's. It comes from
+the makers of [Vector](https://vectorapp.io), and has a Compose file:
+
+```sh
+git clone https://github.com/VectorPrivacy/magnitude-relay.git
+cd magnitude-relay
+docker compose up -d
+```
+
+Communities and direct messages work from the start. To let people keep the rest
+of their Armada account on it too, such as who they follow and mute, copy the
+settings out:
+
+```sh
+docker compose cp relay:/etc/magnitude-relay/relay.toml ./relay.toml
+```
+
+Find these two in the file, uncomment them and set them:
+
+```toml title="relay.toml"
+real_ip_header = "x-forwarded-for"
+
+allow_kinds = [3, 10000, 10007, 10009, 10133, 16767, 25742, 36767]
+```
+
+Uncomment the `relay.toml` line in `compose.yaml`, run `docker compose up -d`
+again, and point your HTTPS proxy at `127.0.0.1:7777`.
+
+### Any other
+
+General-purpose relays work too, such as
 [strfry](https://github.com/hoytech/strfry) or
-[nostr-rs-relay](https://github.com/scsibug/nostr-rs-relay). Check that it:
+[nostr-rs-relay](https://github.com/scsibug/nostr-rs-relay). Check that yours:
 
 - accepts kind `1059` from keys it has never seen, since communities publish from
   derived keys. A relay that only takes its members' events won't work.
 - passes on kind `21059`, used for typing and calls.
-- allows events of 64 KB and more.
+- allows events of 64 KB.
 
 ## [i/plug] Use it
 

@@ -43,8 +43,9 @@ Open 80/tcp, 443/tcp, 7881/tcp and 7882/udp.
 curl -si https://av.example.com/.well-known/concord/av | head -1
 ```
 
-It should answer `204`. If calls connect but stay silent, check 7882/udp. If one
-person keeps dropping, check 7881/tcp, the fallback for networks that block UDP.
+It should answer `204`. If calls can't connect, check that 7882/udp and 7881/tcp
+are open. If only some people can't connect, check 7881/tcp, the fallback for
+networks that block UDP.
 
 If you use your own proxy, LiveKit's address is `wss://av.example.com` with no
 `/rtc` on the end. The app adds that.

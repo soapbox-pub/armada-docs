@@ -10,7 +10,8 @@ packages [armada-stack](/self-hosting/armada-stack/) as a container that runs as
 an ordinary user, with a read-only filesystem and no capabilities. The build
 compiles nothing. It downloads the release binary and checks its sha256.
 
-You need systemd and Podman 4.4 or newer.
+You need systemd, `git`, and Podman 4.4 or newer. Debian 13, Ubuntu 24.04, Fedora
+and RHEL 9 have it, or anything later. Debian 12 and Ubuntu 22.04 have an older one.
 
 ## [i/route] Choose how it is reached
 
@@ -37,6 +38,8 @@ Calls never go through the proxy, so 7881 and 7882 must reach the machine itself
    cd armada-podman
    podman build -t armada-stack .
    ```
+
+   If you installed Podman just now and the build fails, reboot and run it again.
 
 3. **Prepare the host.** This needs root, once.
 
@@ -132,7 +135,9 @@ Set these as `Environment=` lines in `armada.container`.
 
 For anything else in [Configuration](/self-hosting/configuration/), mount your
 own file at `/etc/armada/armada.toml`. The variables are then ignored, so set
-`public_url` in it, and keep `storage_dir = "/var/lib/armada"`.
+`public_url` in it, and keep `storage_dir = "/var/lib/armada"`. On Fedora and RHEL,
+mount it with `:ro,Z`. Without the `Z`, SELinux hides the file from armada, which
+starts as if it weren't there.
 
 ## [i/terminal] Commands, backups and upgrades
 
@@ -150,7 +155,8 @@ podman volume export systemd-armada -o armada-backup.tar
 systemctl --user start armada
 ```
 
-A new release is a new image. `armada upgrade` isn't used here.
+A new release is a new image. `armada upgrade` isn't used here. The script needs
+`curl` and `jq`.
 
 ```sh
 scripts/bump.sh

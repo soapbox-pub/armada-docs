@@ -41,8 +41,14 @@ You need a homeserver you administer (a recent Synapse), PostgreSQL and Rust.
    cp config.example.toml config.toml
    ```
 
-2. **Create a database**, then edit `config.toml`. Make the secret with
-   `openssl rand -hex 32`.
+2. **Create a database:**
+
+   ```sh
+   sudo -u postgres createuser --pwprompt armada
+   sudo -u postgres createdb --owner armada armada_matrix_bridge
+   ```
+
+   Then edit `config.toml`. Make the secret with `openssl rand -hex 32`.
 
    ```toml title="config.toml"
    [homeserver]
@@ -72,10 +78,15 @@ You need a homeserver you administer (a recent Synapse), PostgreSQL and Rust.
 
    ```yaml title="homeserver.yaml"
    app_service_config_files:
-     - /path/to/registration.yaml
+     - /etc/matrix-synapse/armada-registration.yaml
    ```
 
-   Synapse has to be able to read that file. Restart it.
+   Copy the file there so that Synapse can read it. If it can't, it won't start:
+
+   ```sh
+   sudo install -o matrix-synapse -m 600 registration.yaml /etc/matrix-synapse/armada-registration.yaml
+   sudo systemctl restart matrix-synapse
+   ```
 
 4. **Run the bridge.**
 
@@ -128,8 +139,10 @@ bridge https://armada.buzz/invite/…
 
 It joins and replies with a code. Once someone posts `/bridge approve <code>` in
 the community, the bot builds a space with a room for each channel and keeps the
-two in step. A private channel is left out until someone posts `/bridge include`
-in it.
+two in step.
+
+Private channels are left out. To bridge one, add **Armada bridge** to the channel
+under **Permissions › Add role or member**, then post `/bridge include` in it.
 
 ## [i/slash] Commands on Armada
 

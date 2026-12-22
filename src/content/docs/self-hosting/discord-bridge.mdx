@@ -61,11 +61,14 @@ You need Docker with Compose, and a domain with an HTTPS proxy.
    ```
 
 4. **Let your Armada use it.** The import wizard in the app calls the portal from
-   your site's address, so the portal has to allow that address:
+   your site's address, so the portal has to allow that address. This also keeps
+   the portal's own port off the internet:
 
    ```yaml title="docker-compose.override.yml"
    services:
      portal:
+       ports: !override
+         - 127.0.0.1:8787:8787
        environment:
          PORTAL_ALLOWED_ORIGINS: https://armada.example.com
    ```
@@ -76,8 +79,10 @@ You need Docker with Compose, and a domain with an HTTPS proxy.
    docker compose up -d --build portal
    ```
 
-6. **Point your proxy** at port 8787. Compose publishes that port on every
-   interface, so block it from the internet.
+6. **Point your proxy** at `127.0.0.1:8787`.
+
+   If the proxy is on another machine, leave out the `ports` lines above and block
+   8787 in your host's firewall. `ufw` can't block a port Docker publishes.
 
 </Steps>
 

@@ -22,8 +22,12 @@ encrypted attachments and public files.
 
 ## [i/download] Install
 
-You need [i/si/rust] [Rust](https://rustup.rs) and a C compiler to build it, and an
-ext4 or xfs disk for the files. On ZFS, use an ext4 zvol.
+To build it you need Debian 13, Ubuntu 24.04, RHEL 10 or a current Fedora. The C++
+library on older ones is too old. You also need `git`,
+[i/si/rust] [Rust](https://rustup.rs) and a C++ compiler: `build-essential` on Debian and
+Ubuntu, `gcc-c++` on Fedora and RHEL.
+
+Keep the files on an ext4 or xfs disk. On ZFS, use an ext4 zvol.
 
 <Steps>
 
@@ -99,6 +103,8 @@ sudo -u ditto-blossom ditto-blossom import -c /etc/ditto-blossom.toml \
   --sqlite /path/to/blossom-server/data/sqlite.db \
   --blobs /path/to/blossom-server/data/blobs
 ```
+
+The `ditto-blossom` user has to be able to read those files.
 
 ## [i/plug] Use it
 

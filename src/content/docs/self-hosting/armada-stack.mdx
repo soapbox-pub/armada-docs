@@ -16,10 +16,10 @@ binary, `armada`, run by systemd. The installer supports Debian 12, Ubuntu
 <Steps>
 
 1. **Point your domain at the server.** Add an `A` record with its IPv4 address,
-   and an `AAAA` record if it has IPv6. Then check it:
+   and an `AAAA` record if it has IPv6. Then check it from your own computer:
 
    ```sh
-   dig +short armada.example.com
+   nslookup armada.example.com
    ```
 
 2. **Open the firewall.** If your host has a firewall of its own, open the same
@@ -29,6 +29,7 @@ binary, `armada`, run by systemd. The installer supports Debian 12, Ubuntu
      <TabItem label="Debian">
 
      ```sh
+     sudo apt update
      sudo apt install ufw
      sudo ufw allow OpenSSH
      sudo ufw allow 80/tcp
@@ -54,6 +55,8 @@ binary, `armada`, run by systemd. The installer supports Debian 12, Ubuntu
      <TabItem label="Fedora">
 
      ```sh
+     sudo dnf install firewalld
+     sudo systemctl enable --now firewalld
      sudo firewall-cmd --permanent --add-service=http
      sudo firewall-cmd --permanent --add-service=https
      sudo firewall-cmd --permanent --add-port=7881/tcp
@@ -65,6 +68,8 @@ binary, `armada`, run by systemd. The installer supports Debian 12, Ubuntu
      <TabItem label="RHEL">
 
      ```sh
+     sudo dnf install firewalld
+     sudo systemctl enable --now firewalld
      sudo firewall-cmd --permanent --add-service=http
      sudo firewall-cmd --permanent --add-service=https
      sudo firewall-cmd --permanent --add-port=7881/tcp
@@ -102,8 +107,9 @@ curl -s https://armada.example.com/_armada/env.js
 sudo journalctl -u armada -f
 ```
 
-Then make a call between two networks. If it connects but nobody can be heard,
-7881/tcp or 7882/udp is closed.
+Then make a call between two networks. If it can't connect, 7881/tcp and 7882/udp
+are both closed. Calls still work with only one of them open, but open both: some
+networks block UDP, and calls sound best over it.
 
 ## [i/si/cloudflare] Cloudflare
 
@@ -127,8 +133,15 @@ node_ip = "203.0.113.7"
 
 ## [i/arrow-left-right] Behind a reverse proxy
 
-If something else already has ports 80 and 443, turn off `[tls]`. armada then
-listens on `127.0.0.1:8080`.
+If something else already has ports 80 and 443, run the installer without a
+domain. It installs armada and doesn't start it:
+
+```sh
+curl -fsSL https://armada.buzz/install.sh | sudo sh
+```
+
+Then write the config with `[tls]` turned off, so armada listens on
+`127.0.0.1:8080` and leaves HTTPS to your proxy:
 
 ```toml title="/etc/armada/armada.toml"
 storage_dir = "/var/lib/armada"
@@ -136,6 +149,10 @@ public_url = "https://armada.example.com"
 
 [tls]
 acme = false
+```
+
+```sh
+sudo systemctl enable --now armada
 ```
 
 The proxy must pass WebSocket upgrades, allow 100 MiB request bodies, and append

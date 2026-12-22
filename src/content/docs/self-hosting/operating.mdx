@@ -62,7 +62,14 @@ sudo systemctl start armada
 ```
 
 Copy the archive off the server, with `/etc/armada/armada.toml`. To restore,
-install armada, stop it, unpack the archive over `/var/lib`, and start it.
+install armada, put `armada.toml` back, and swap in the backup:
+
+```sh
+sudo systemctl stop armada
+sudo rm -rf /var/lib/armada
+sudo tar -C /var/lib -xzf armada-backup.tar.gz
+sudo systemctl start armada
+```
 
 ## [i/flag] Taking a community down
 
