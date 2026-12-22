@@ -1131,35 +1131,63 @@ a.row:focus-visible {
 .foot {
   margin-top: 3rem;
 }
-/* The sea leaves the text column to span the window, behind the side panels,
-   and sits at the bottom of the window when the page is short. */
-.main-frame:has(.foot-sea) {
+/* The sea leaves the text column to span the window, behind the side panels, while
+   the links stay in the column, lined up with the cards above. Each box down to the
+   foot fills its parent, so both sit at the bottom of the window on a short page. */
+.main-frame:has(.foot) {
   position: relative;
+  display: flex;
   flex: 1;
-  padding-bottom: 15rem;
+  flex-direction: column;
+}
+.main-frame > div:has(.foot) {
+  flex: 1;
+}
+@media (max-width: 71.99rem) {
+  .main-frame > div:has(.foot) {
+    display: flex;
+    flex-direction: column;
+  }
+}
+.main-pane:has(.foot),
+.main-pane main:has(.foot),
+.content-panel:has(.foot),
+.content-panel > .sl-container:has(.foot),
+.foot {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+.content-panel > .sl-container:has(.foot) {
+  width: 100%;
+}
+.content-panel:has(.foot) {
+  padding-bottom: 2rem;
 }
 .foot-sea {
   position: absolute;
-  inset-block-end: 0;
-  inset-inline: 0;
-  display: flex;
+  inset: auto 0 0;
   height: 15rem;
-  align-items: flex-end;
-  justify-content: center;
-  padding-inline-start: var(--sl-content-inline-start, 0);
-  padding-bottom: 2rem;
 }
 .foot-sea .sea-canvas {
   position: absolute;
   inset: 0;
   mask-image: linear-gradient(to bottom, transparent, black 65%);
 }
-.foot-bar {
+.foot .foot-bar {
   position: relative;
+  width: 100%;
+  max-width: none;
+  margin-top: auto;
+}
+.foot .foot-bar a {
+  flex: 1 1 auto;
+  justify-content: center;
 }
 .foot-meta {
   margin-top: 0.75rem;
   color: hsl(var(--muted-foreground));
   font-size: 0.8125rem;
   text-align: center;
+  padding-bottom: 8rem;
 }
