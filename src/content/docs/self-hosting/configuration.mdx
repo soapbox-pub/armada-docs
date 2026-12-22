@@ -14,8 +14,9 @@ sudo systemctl restart armada
 
 ## [i/app-window] What the web app uses
 
-By default the app gets your relay and Blossom server alongside Armada's public
-ones, and your server alone for calls. Override that under `[web.env]`:
+By default the app uses your server together with Armada's public relays and media
+(Blossom) servers, and only your server for calls. To choose for yourself, add a
+`[web.env]` section:
 
 ```toml title="/etc/armada/armada.toml"
 [web.env]
@@ -28,7 +29,7 @@ BLOSSOM_SERVERS = "https://armada.example.com/,https://blossom.ditto.pub/"
 | --- | --- |
 | [i/tag] `APP_NAME` | The app's name |
 | [i/waypoints] `RELAYS` | Every default relay: accounts, finding people by name, new communities, backups of each user's community list |
-| [i/flower-2] `BLOSSOM_SERVERS` | Default media servers. The first is preferred |
+| [i/flower-2] `BLOSSOM_SERVERS` | Media servers, where pictures and files are stored. The first is tried first |
 | [i/app/hub] `CONCORD_AV_SERVERS` | Voice servers. Empty turns them off |
 | [i/app/hive] `CONCORD_IROH_RELAYS` | Relays for peer-to-peer calls |
 | [i/si/discord] `BRIDGE_PORTAL_URL` | Your [Discord bridge](/self-hosting/discord-bridge/) portal. Unset hides Discord import |
@@ -50,9 +51,14 @@ up someone new by name asks a relay, and the built-in one can't do that. Add a r
 with search, such as `wss://relay.ditto.pub`, if you want it.
 :::
 
-:::caution[Keep a public Blossom server]
-The built-in one accepts only encrypted files. Profile pictures, banners and
-custom emoji are public, so they need another server in `BLOSSOM_SERVERS`.
+:::caution[Uploading profile pictures needs a second media server]
+Your server stores the files people send in chats, which are always encrypted. It
+refuses everything else, so strangers can't use it to host ordinary files.
+
+Profile pictures, banners and custom emoji aren't encrypted, because anyone may see
+them. The app uploads those to another server in `BLOSSOM_SERVERS`. The default list
+already has some. If you write your own list, keep one, such as
+`https://blossom.ditto.pub/`, or people can't set a profile picture.
 :::
 
 ## [i/palette] Your own build
