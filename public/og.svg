@@ -1,5 +1,6 @@
 <svg width="1200" height="630" viewBox="0 0 1200 630" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Armada Docs">
 <rect width="1200" height="630" fill="#100b15"/>
+<g transform="translate(-3, -3)">
 <g transform="translate(112, 104) scale(2)">
 <path d="M95.4 104.865H32.59c-1.18 0-2.14-.96-2.14-2.14s.96-2.14 2.14-2.14H95.4c1.18 0 2.14.96 2.14 2.14s-.96 2.14-2.14 2.14z" fill="#19e6e6"/>
 <path d="M83.98 115.565H44.01a1.43 1.43 0 1 1 0-2.86h39.97a1.43 1.43 0 1 1 0 2.86z" fill="#19e6e6"/>
@@ -8,9 +9,9 @@
 <path d="M76.84 79.165c-.15 0-.31-.05-.44-.15l-12.41-9.65-12.41 9.65c-.31.24-.76.19-1-.13a.706.706 0 0 1 .13-1l12.85-9.99c.26-.2.62-.2.88 0l12.85 9.99a.715.715 0 0 1-.43 1.28z" fill="#fb4d96"/>
 </g>
 <g font-family="'JetBrains Mono','Courier New',monospace">
-<text x="400" y="226" font-size="92" font-weight="700" letter-spacing="2" fill="#f1e7d2">armada<tspan font-size="52" font-weight="400" letter-spacing="6" dx="18" fill="#b5a47c">docs</tspan></text>
-<text x="402" y="286" font-size="28" letter-spacing="1" fill="#fb4d96" xml:space="preserve"><tspan fill="#19e6e6">$ </tspan>how it works,</text>
-<text x="402" y="326" font-size="28" letter-spacing="1" fill="#fb4d96" xml:space="preserve">  and how to run your own</text>
+<text x="400" y="230" font-size="92" font-weight="700" letter-spacing="2" fill="#f1e7d2">armada<tspan font-size="52" font-weight="400" letter-spacing="6" dx="18" fill="#b5a47c">docs</tspan></text>
+<text x="402" y="288" font-size="26" letter-spacing="1" fill="#fb4d96" xml:space="preserve"><tspan fill="#19e6e6">$ </tspan>how it works, and how to run your own</text>
+</g>
 </g>
 <g font-family="'JetBrains Mono','Courier New',monospace" font-size="18" font-weight="700" xml:space="preserve">
 <text x="0" y="459" textLength="1209.6" fill="#19e6e6" opacity="0.05">                                             . .                                                                </text>

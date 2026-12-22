@@ -44,16 +44,27 @@ const paths = [...logo.matchAll(/\sd="([^"]+)"/g)].map((match) => match[1]);
 /** The waves are the paths drawn low in the 128-unit box. */
 const isWave = (d) => Number(d.match(/^M[\d.]+[ ,]([\d.]+)/)[1]) > 100;
 
-const svg = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Armada Docs">
-<rect width="${W}" height="${H}" fill="#100b15"/>
+/** The mark and the words, centred over the sea by `dx` and `dy`. */
+const art = (dx, dy) => `<g transform="translate(${dx}, ${dy})">
 <g transform="translate(112, 104) scale(2)">
 ${paths.map((d) => `<path d="${d}" fill="${isWave(d) ? "#19e6e6" : "#fb4d96"}"/>`).join("\n")}
 </g>
 <g font-family="'JetBrains Mono','Courier New',monospace">
-<text x="400" y="226" font-size="92" font-weight="700" letter-spacing="2" fill="#f1e7d2">armada<tspan font-size="52" font-weight="400" letter-spacing="6" dx="18" fill="#b5a47c">docs</tspan></text>
-<text x="402" y="286" font-size="28" letter-spacing="1" fill="#fb4d96" xml:space="preserve"><tspan fill="#19e6e6">$ </tspan>how it works,</text>
-<text x="402" y="326" font-size="28" letter-spacing="1" fill="#fb4d96" xml:space="preserve">  and how to run your own</text>
+<text x="400" y="230" font-size="92" font-weight="700" letter-spacing="2" fill="#f1e7d2">armada<tspan font-size="52" font-weight="400" letter-spacing="6" dx="18" fill="#b5a47c">docs</tspan></text>
+<text x="402" y="288" font-size="26" letter-spacing="1" fill="#fb4d96" xml:space="preserve"><tspan fill="#19e6e6">$ </tspan>how it works, and how to run your own</text>
 </g>
+</g>`;
+
+/** Text is as wide as the font that draws it, so measure the art, then place it. */
+const drawn = await sharp(Buffer.from(`<svg width="${W}" height="${H}" xmlns="http://www.w3.org/2000/svg">${art(0, 0)}</svg>`))
+  .trim()
+  .toBuffer({ resolveWithObject: true });
+const dx = Math.round((W - drawn.info.width) / 2 + drawn.info.trimOffsetLeft);
+const dy = Math.round((TOP + LINE - drawn.info.height) / 2 + drawn.info.trimOffsetTop);
+
+const svg = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Armada Docs">
+<rect width="${W}" height="${H}" fill="#100b15"/>
+${art(dx, dy)}
 <g font-family="'JetBrains Mono','Courier New',monospace" font-size="18" font-weight="700" xml:space="preserve">
 ${sea}</g>
 </svg>
