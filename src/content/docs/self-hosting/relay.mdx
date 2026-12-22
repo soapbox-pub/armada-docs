@@ -69,7 +69,7 @@ sudo systemctl enable --now ditto-relay
 
 For HTTPS it needs ports 80 and 443. To use a reverse proxy instead, leave out
 `[tls]`, forward to `127.0.0.1:13131`, and name the header your proxy puts the
-visitor's address in. Without it, every visitor shares one download allowance:
+visitor's address in. Without it, the relay takes every visitor for the proxy:
 
 ```toml title="/etc/ditto-relay/ditto-relay.toml"
 url = "wss://relay.example.com/"

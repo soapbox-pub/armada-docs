@@ -9,8 +9,7 @@ import WireView from "../../../components/mock/WireView.astro";
 
 **Servers can't read your messages, open your files or listen to your calls.**
 Your device scrambles them before sending, and only the people in the chat can
-unscramble them. This is true even if you run the server yourself. The exception is
-[relay-based servers](#servers-that-arent-encrypted), which aren't encrypted.
+unscramble them. This is true even if you run the server yourself.
 
 <WireView />
 
@@ -59,9 +58,6 @@ not what it says. Servers are the same.
 A relay can also notice that one chat is busier than another. It can't tell which
 chat it is.
 
-Some older Nostr apps can only receive an older kind of direct message. Armada asks
-before sending one, because relays can see who wrote it as well as who it's for.
-
 **Your IP address.** Every website and server you connect to sees this number,
 which hints at roughly where you are. Armada's servers see it too. A VPN or Tor
 hides it.
@@ -74,16 +70,9 @@ hides it.
   link, so anyone can join and read it.
 - [i/link] **Pictures linked from other websites.** To show one, Armada loads it from
   that website, which then sees your IP address. In communities, Armada waits for
-  you to press **Load** if it doesn't know the site. You can hide your address in
+  you to tap the picture if it doesn't know the site. You can hide your address in
   **[i/settings] Settings › [i/shield-check] Privacy & safety** by turning on a proxy,
   which fetches pictures for you.
-
-## [i/server] Servers that aren't encrypted
-
-Armada can also open **relay-based servers**, such as Buzz workspaces. You add one
-with its web address or its own invite. They work like most chat apps: whoever runs
-the server can read what is posted there. Communities you create in Armada are
-always encrypted.
 
 ## [i/users] What people in the chat can see
 
@@ -97,6 +86,12 @@ A community can be linked to [Discord](/self-hosting/discord-bridge/) or
 copies messages between the two. Those copies can be read on the other side, so
 they are no longer private to Armada. Someone who manages the channel has to turn
 this on.
+
+## [i/server] Servers added by address
+
+Everything above is about communities and direct messages. Armada can also open
+servers run on a single relay, such as Buzz workspaces, for people who already use
+one. Those aren't end-to-end encrypted, so whoever runs one can read it.
 
 Want the technical version? Read the Concord
 [threat model](https://concordprotocol.org/learn/threat-model/).
