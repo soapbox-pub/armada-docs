@@ -3,6 +3,7 @@ title: Discord bridge
 description: Run the Armada Discord bridge. Link Discord and Armada channels in both directions, or import a whole server, with your own portal and Discord application.
 ---
 
+import BridgeView from "../../../components/mock/BridgeView.astro";
 import { Steps } from "@astrojs/starlight/components";
 
 [armada-discord-bridge](https://gitworkshop.dev/soapbox.pub/relay.ngit.dev/armada-discord-bridge)
@@ -18,13 +19,15 @@ Discord can read whatever is bridged to it, and so can whoever runs the bridge.
 A link starts only once someone who can manage the channel approves it on Armada.
 :::
 
-## What crosses
+<BridgeView to="Discord" />
+
+## [i/arrow-left-right] What crosses
 
 Text, replies, edits, deletes, reactions, typing and attachments go both ways,
 and the bridge catches up after downtime. Private and read-only channels go from
 Armada to Discord only.
 
-## Set it up
+## [i/wrench] Set it up
 
 You need Docker with Compose, and a domain with an HTTPS proxy.
 
@@ -82,7 +85,7 @@ You need Docker with Compose, and a domain with an HTTPS proxy.
 and every bridge stops working for good.
 :::
 
-## Show it in your app
+## [i/app-window] Show it in your app
 
 Add the portal to [your Armada's configuration](/self-hosting/configuration/) and
 restart. **Import a Discord server** then appears where people add communities.
@@ -92,7 +95,7 @@ restart. **Import a Discord server** then appears where people add communities.
 BRIDGE_PORTAL_URL = "https://bridge.example.com"
 ```
 
-## Link a channel
+## [i/link] Link a channel
 
 <Steps>
 
@@ -109,7 +112,7 @@ BRIDGE_PORTAL_URL = "https://bridge.example.com"
 
 Pause, resume and unlink bridges from the portal's dashboard.
 
-## Communities that approve members
+## [i/user-check] Communities that approve members
 
 Discord members count as members. If your community approves people before they
 post, or opens channels by role, give them one:
@@ -121,7 +124,7 @@ post, or opens channels by role, give them one:
 Without this, a role named "Discord" or "Bridged" is used if there is one. The
 bridge needs a role with **Manage roles**, ranked above the one it gives out.
 
-## Settings
+## [i/sliders-horizontal] Settings
 
 | Variable | What it does |
 | --- | --- |

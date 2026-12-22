@@ -3,14 +3,15 @@ title: armada-stack
 description: Install armada-stack on a Linux server with one command. Covers DNS, Cloudflare, the firewall, checking that it works, and running behind a reverse proxy.
 ---
 
-import { Steps, Tabs, TabItem } from "@astrojs/starlight/components";
+import { Steps, TabItem } from "@astrojs/starlight/components";
+import Distros from "../../../components/docs/Distros.astro";
 
 [armada-stack](https://gitworkshop.dev/soapbox.pub/armada-stack) is one static
 binary, `armada`, run by systemd. The installer supports Debian 12, Ubuntu
-22.04, Fedora and RHEL 8, or later. For anything else, see
+22.04, Fedora and RHEL 8, or later, and their relatives. For anything else, see
 [installing by hand](#installing-by-hand).
 
-## Install
+## [i/download] Install
 
 <Steps>
 
@@ -24,8 +25,21 @@ binary, `armada`, run by systemd. The installer supports Debian 12, Ubuntu
 2. **Open the firewall.** If your host has a firewall of its own, open the same
    ports there.
 
-   <Tabs syncKey="distro">
-     <TabItem label="Debian, Ubuntu">
+   <Distros>
+     <TabItem label="Debian">
+
+     ```sh
+     sudo apt install ufw
+     sudo ufw allow OpenSSH
+     sudo ufw allow 80/tcp
+     sudo ufw allow 443/tcp
+     sudo ufw allow 7881/tcp
+     sudo ufw allow 7882/udp
+     sudo ufw enable
+     ```
+
+     </TabItem>
+     <TabItem label="Ubuntu">
 
      ```sh
      sudo ufw allow OpenSSH
@@ -37,7 +51,7 @@ binary, `armada`, run by systemd. The installer supports Debian 12, Ubuntu
      ```
 
      </TabItem>
-     <TabItem label="Fedora, RHEL">
+     <TabItem label="Fedora">
 
      ```sh
      sudo firewall-cmd --permanent --add-service=http
@@ -48,7 +62,18 @@ binary, `armada`, run by systemd. The installer supports Debian 12, Ubuntu
      ```
 
      </TabItem>
-   </Tabs>
+     <TabItem label="RHEL">
+
+     ```sh
+     sudo firewall-cmd --permanent --add-service=http
+     sudo firewall-cmd --permanent --add-service=https
+     sudo firewall-cmd --permanent --add-port=7881/tcp
+     sudo firewall-cmd --permanent --add-port=7882/udp
+     sudo firewall-cmd --reload
+     ```
+
+     </TabItem>
+   </Distros>
 
 3. **Run the installer** with your domain:
 
@@ -64,7 +89,7 @@ binary, `armada`, run by systemd. The installer supports Debian 12, Ubuntu
 
 </Steps>
 
-## Check it
+## [i/list-checks] Check it
 
 ```sh
 # The relay describes itself
@@ -80,7 +105,7 @@ sudo journalctl -u armada -f
 Then make a call between two networks. If it connects but nobody can be heard,
 7881/tcp or 7882/udp is closed.
 
-## Cloudflare
+## [i/si/cloudflare] Cloudflare
 
 The proxy can be on or off. Off ("DNS only") is simplest. With it on:
 
@@ -90,7 +115,7 @@ The proxy can be on or off. Off ("DNS only") is simplest. With it on:
 - The Free and Pro plans refuse uploads over 100 MB. Set
   `max_blob_size = 100000000` under `[blossom]` so the app knows the real limit.
 
-## Behind a NAT
+## [i/router] Behind a NAT
 
 On AWS, Google Cloud, Azure or a home network, the machine has only a private
 address. Tell calls which public one to use, then restart:
@@ -100,7 +125,7 @@ address. Tell calls which public one to use, then restart:
 node_ip = "203.0.113.7"
 ```
 
-## Behind a reverse proxy
+## [i/arrow-left-right] Behind a reverse proxy
 
 If something else already has ports 80 and 443, turn off `[tls]`. armada then
 listens on `127.0.0.1:8080`.
@@ -122,7 +147,7 @@ armada.example.com {
 }
 ```
 
-## Tor
+## [i/si/torproject] Tor
 
 armada is also served at an onion address, made on first start. Print it with:
 
@@ -133,7 +158,7 @@ sudo armada onion
 It can take a few minutes to become reachable. Calls aren't offered over it,
 since WebRTC can't go through Tor.
 
-## Installing by hand
+## [i/hammer] Installing by hand
 
 Without apt, dnf or systemd, download the static binary from the
 [latest release](https://pkg.soapbox.pub/releases/soapbox.pub/armada-stack/latest),

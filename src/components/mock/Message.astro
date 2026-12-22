@@ -1,0 +1,17 @@
+---
+/** A message row, as in the app's timeline. */
+interface Props {
+  name: string;
+  time?: string;
+  class?: string;
+}
+const { name, time, class: className } = Astro.props;
+---
+
+<div class:list={["m-msg", className]}>
+  <span class="m-avatar">{name[0].toUpperCase()}</span>
+  <span class="m-msg-body">
+    <span><b class="m-name">{name}</b>{time && <span class="m-time">{time}</span>}</span>
+    <span><slot /></span>
+  </span>
+</div>

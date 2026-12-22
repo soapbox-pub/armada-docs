@@ -1,0 +1,30 @@
+---
+/** A voice channel's roster in the sidebar, and what each mark on it means. */
+import Icon from "../Icon.astro";
+import Figure from "./Figure.astro";
+
+/** Labels as the app words them (`voicePresence.*`). */
+const MARKS = [
+  { icon: "app:hub", tone: "warning", text: "Connected over the LiveKit server" },
+  { icon: "app:hive", tone: "success", text: "Connected peer to peer" },
+  { icon: "mic-off", tone: "destructive", text: "Muted" },
+  { icon: "hand", tone: "warning", text: "Hand raised" },
+  { icon: "screen-share", tone: "destructive", text: "Streaming" },
+];
+---
+
+<Figure alt="A voice channel's roster. Each person's row ends in marks for how they are connected and whether they are muted, raising a hand or streaming.">
+  <div class="m-roster">
+    <div class="m-panel m-channels">
+      <span class="m-cat">Voice</span>
+      <span class="m-ch m-unread"><Icon name="volume-2" />workshop</span>
+      <span class="m-voice m-talk"><span class="m-avatar m-speaking">P</span><span>pixelwitch</span><Icon name="app:hub" class="tone-warning" /></span>
+      <span class="m-voice"><span class="m-avatar">J</span><span>juno</span><span class="m-live"><Icon name="screen-share" />LIVE</span><Icon name="app:hub" class="tone-warning" /></span>
+      <span class="m-voice"><span class="m-avatar">N</span><span>nullbyte</span><Icon name="app:hive" class="tone-success" /><Icon name="hand" class="tone-warning" /></span>
+      <span class="m-voice"><span class="m-avatar">M</span><span>mochi</span><Icon name="app:hub" class="tone-warning" /><Icon name="mic-off" class="tone-destructive" /></span>
+    </div>
+    <ul class="m-marks">
+      {MARKS.map(({ icon, tone, text }) => <li><span class:list={["row-icon", `tone-${tone}`]}><Icon name={icon} /></span>{text}</li>)}
+    </ul>
+  </div>
+</Figure>

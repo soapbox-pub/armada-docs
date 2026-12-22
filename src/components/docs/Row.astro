@@ -3,55 +3,24 @@
  * One row of {@link Rows}: a tinted icon tile, a title and a line of text. With
  * an `href` the whole row is the link, so don't put a link inside one.
  */
-import {
-  Boxes,
-  ChevronRight,
-  Container,
-  Flower2,
-  Globe,
-  Hash,
-  KeyRound,
-  Phone,
-  RadioTower,
-  Server,
-  Settings2,
-  Smartphone,
-  Users,
-  Wrench,
-} from "@lucide/astro";
-
-const ICONS = {
-  boxes: Boxes,
-  container: Container,
-  flower: Flower2,
-  globe: Globe,
-  hash: Hash,
-  key: KeyRound,
-  phone: Phone,
-  relay: RadioTower,
-  server: Server,
-  settings: Settings2,
-  device: Smartphone,
-  users: Users,
-  wrench: Wrench,
-};
+import Icon from "../Icon.astro";
 
 interface Props {
-  icon: keyof typeof ICONS;
+  /** See `src/lib/icons.ts`. */
+  icon: string;
   tone?: "primary" | "accent2" | "success" | "warning" | "muted";
   title: string;
   href?: string;
 }
 const { icon, tone = "muted", title, href } = Astro.props;
-const Glyph = ICONS[icon];
 const Tag = href ? "a" : "div";
 ---
 
 <Tag class="row" href={href}>
-  <span class:list={["row-icon", `tone-${tone}`]} aria-hidden="true"><Glyph size={20} /></span>
+  <span class:list={["row-icon", `tone-${tone}`]}><Icon name={icon} /></span>
   <span class="row-body">
     <span class="row-title">{title}</span>
     <span class="row-text"><slot /></span>
   </span>
-  {href && <ChevronRight class="row-chevron" size={16} aria-hidden="true" />}
+  {href && <Icon name="chevron-right" class="row-chevron" />}
 </Tag>

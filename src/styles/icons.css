@@ -1,0 +1,60 @@
+/* Lucide, for the code blocks, whose markup isn't ours. */
+:root {
+  --file-icon: url("data:image/svg+xml,%3Csvg class='lucide lucide-file-cog' xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' %3E%3Cpath d='M15 8a1 1 0 0 1-1-1V2a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8z' /%3E%3Cpath d='M20 8v12a2 2 0 0 1-2 2h-4.182' /%3E%3Cpath d='m3.305 19.53.923-.382' /%3E%3Cpath d='M4 10.592V4a2 2 0 0 1 2-2h8' /%3E%3Cpath d='m4.228 16.852-.924-.383' /%3E%3Cpath d='m5.852 15.228-.383-.923' /%3E%3Cpath d='m5.852 20.772-.383.924' /%3E%3Cpath d='m8.148 15.228.383-.923' /%3E%3Cpath d='m8.53 21.696-.382-.924' /%3E%3Cpath d='m9.773 16.852.922-.383' /%3E%3Cpath d='m9.773 19.148.922.383' /%3E%3Ccircle cx='7' cy='18' r='3' /%3E%3C/svg%3E");
+  --check-icon: url("data:image/svg+xml,%3Csvg class='lucide lucide-check' xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' %3E%3Cpath d='M20 6 9 17l-5-5' /%3E%3C/svg%3E");
+}
+
+/* An icon from `src/lib/icons.ts`: a mask, filled with the text colour. */
+.i {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  flex-shrink: 0;
+  vertical-align: -0.125em;
+  background: currentColor;
+  mask: var(--i) center / contain no-repeat;
+}
+
+/* The foot of a page, afloat on the sea. */
+.foot-bar {
+  --cut: 0.993rem;
+  display: flex;
+  flex-wrap: wrap;
+  width: fit-content;
+  max-width: calc(100% - 2 * var(--gutter));
+  justify-content: center;
+  gap: 0.25rem;
+  padding: 0.375rem;
+  border-radius: 1.05rem;
+  clip-path: polygon(
+    var(--cut) 0,
+    100% 0,
+    100% calc(100% - var(--cut)),
+    calc(100% - var(--cut)) 100%,
+    0 100%,
+    0 var(--cut)
+  );
+  background: hsl(var(--chrome));
+}
+.foot-bar a {
+  display: flex;
+  min-height: 2.25rem;
+  align-items: center;
+  gap: 0.5rem;
+  padding-inline: 0.75rem;
+  border-radius: 0.55rem;
+  color: hsl(var(--muted-foreground));
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
+  text-decoration: none;
+}
+.foot-bar a:hover,
+.foot-bar a:focus-visible {
+  background: hsl(var(--accent) / 0.6);
+  color: hsl(var(--foreground));
+}
+@media (pointer: coarse) {
+  .foot-bar a {
+    min-height: 2.75rem;
+  }
+}

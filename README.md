@@ -27,18 +27,25 @@ schema, so bad frontmatter fails the build rather than shipping.
 | `src/pages/robots.txt.ts` | Generated from `SITE_URL`, so the sitemap line can't point at the wrong host. |
 | `src/layouts/Landing.astro` | The shell for non-docs pages: head, SEO tags, top bar, footer. |
 | `src/content/docs/` | The documentation itself. |
+| `src/manual.ts` | The pages in order, with each one's icon and the hue of its sea. Feeds the sidebar, header and banners. |
+| `src/lib/icons.ts` | Every icon by name: Lucide (`key`), brand marks (`si:discord`) and the app's own (`app:hub`). |
 | `src/styles/theme.css` | Armada's design tokens, lifted from the app. |
 | `src/styles/controls.css` | The app's buttons, shared by the homepage and the docs. |
-| `src/styles/starlight.css` | Starlight restyled as the app: channel list, header bar, panels, tabs, rows. |
-| `src/components/starlight/` | The header and sidebar that replace Starlight's. |
-| `src/components/docs/` | `Rows` and `Row`, the app's Settings rows, for use in `.mdx` pages. |
+| `src/styles/starlight.css` | Starlight restyled as the app: channel list, header bar, panels, tabs, rows, code. |
+| `src/styles/mock.css` | The drawings of the app. |
+| `src/components/starlight/` | The header, sidebar, page banner and footer that replace Starlight's. |
+| `src/components/docs/` | `Rows`, `Row` and `Distros`, for use in `.mdx` pages. |
+| `src/components/mock/` | Drawings of the app in real markup, using its own labels and marks. Update them when the app changes. |
 | `scripts/externalize-inline-scripts.mjs` | Moves inline scripts into files at build time, since the nsite host's CSP blocks them. |
 | `src/components/` | Brand surfaces ported from the app: the crest, the wordmark, the ASCII sea. |
 
 ## Writing docs
 
-Add a Markdown file under `src/content/docs/`, then list it in `sidebar` in
-`astro.config.ts`.
+Add a Markdown file under `src/content/docs/`, then list it in `src/manual.ts`.
+
+`[i/key]` draws an icon in Markdown, `[i/si/discord]` a brand mark. Give every
+section heading one. Name settings as the app does, by path and icon:
+`**[i/settings] Settings › [i/waypoints] Relays**`.
 
 Every page needs a `description` — it becomes the meta description and the
 social card text, and without one the page competes for search results with a

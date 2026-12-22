@@ -1,0 +1,55 @@
+---
+title: Calls
+description: How Armada sets up voice, video and screen sharing over LiveKit or iroh, which voice server a call uses, and what the marks beside each person mean.
+---
+
+import CallMap from "../../../components/mock/CallMap.astro";
+import SettingsPane from "../../../components/mock/SettingsPane.astro";
+import VoiceRoster from "../../../components/mock/VoiceRoster.astro";
+
+Any channel can hold a call. Audio, video and screens are encrypted on your device
+with keys only members can work out, whichever way they travel.
+
+<CallMap />
+
+## [i/app/hub] Through a voice server
+
+Most calls go through a [LiveKit](https://livekit.io) server. A small **broker** in
+front of it hands out tickets: you prove you hold the channel's key and get a
+ticket for one room. The broker never learns which community the room belongs to.
+
+## [i/app/hive] Peer to peer
+
+Members can also link to each other over [iroh](https://iroh.computer). Armada does
+this when no voice server answers, when someone joins from an app that calls this
+way, such as Vector, or when you turn on
+**[i/settings] Settings › [i/mic] Voice › Peer-to-peer calls**.
+
+It suits small calls: up to 15 people, fewer with cameras or screens on, because
+everyone receives your voice and video separately. Direct links show your IP
+address to the members you call.
+
+## [i/list-checks] Reading the roster
+
+<VoiceRoster />
+
+## [i/git-fork] Which voice server is used
+
+1. If the community lists voice servers, calls use those and nothing else.
+2. Otherwise each member's app uses the one in **[i/settings] Settings › [i/mic] Voice**.
+
+<SettingsPane pane="voice" />
+
+:::caution[Two servers means two calls]
+Members on different voice servers can't hear each other. Armada tells you when
+members are "on another voice server" and offers to **Join them**. To keep
+everyone together, set the community's own in its **Settings › Network**.
+:::
+
+## [i/mic-off] Muting and removing
+
+A voice server can't tell members apart, so it can't enforce a mute. Each member's
+app does that, by not playing someone who has been muted. Removing someone from the
+community and changing its key also shuts them out of its calls.
+
+[CORD-07](https://concordprotocol.org/spec/cord-07/) is the full specification.

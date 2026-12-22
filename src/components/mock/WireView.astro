@@ -1,0 +1,56 @@
+---
+/** The same three messages on a member's screen, and on the relay carrying them. */
+import Icon from "../Icon.astro";
+import Figure from "./Figure.astro";
+import Message from "./Message.astro";
+
+/** Shaped like NIP-44 ciphertext; the script below keeps it churning. */
+const SEALED = ["AqT3v0Zk1RxW8pLs5yUe+Jd7", "Ag9mXc2/HbQ4nVt6KoFz0rEi", "Aj5sNw7YuG1+PdRk3CxLa8Mv"];
+---
+
+<Figure
+  alt="Two views of the same three messages. In Armada they are readable. On the relay each one is only scrambled characters."
+  caption="The same three messages, in the channel and on the relay that carries them."
+>
+  <div class="m-wire">
+    <div class="m-panel">
+      <span class="m-view"><Icon name="users" />What members see</span>
+      <Message name="juno" time="now">dinner at ours on friday?</Message>
+      <Message name="mochi" time="now">yes!! bringing dessert</Message>
+      <Message name="nullbyte" time="now">here's the address</Message>
+    </div>
+    <span class="m-wire-gap"><Icon name="lock" /></span>
+    <div class="m-panel m-sealed">
+      <span class="m-view"><Icon name="waypoints" />What the relay sees</span>
+      {
+        SEALED.map((text) => (
+          <div class="m-msg">
+            <span class="m-avatar"><Icon name="lock" /></span>
+            <span class="m-msg-body">
+              <span class="m-time">unknown sender</span>
+              <code data-sealed>{text}</code>
+            </span>
+          </div>
+        ))
+      }
+    </div>
+  </div>
+</Figure>
+
+<script>
+  const GLYPHS = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz0123456789+/";
+  const lines = document.querySelectorAll<HTMLElement>("[data-sealed]");
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    setInterval(() => {
+      if (document.hidden) return;
+      for (const line of lines) {
+        const text = [...(line.textContent ?? "")];
+        // The first character is NIP-44's version byte.
+        for (let n = 0; n < 3; n++) {
+          text[1 + Math.floor(Math.random() * (text.length - 1))] = GLYPHS[Math.floor(Math.random() * GLYPHS.length)];
+        }
+        line.textContent = text.join("");
+      }
+    }, 120);
+  }
+</script>

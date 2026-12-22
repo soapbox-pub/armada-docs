@@ -1,0 +1,76 @@
+---
+title: What each server sees
+description: No server can read an Armada community's messages, files or calls. What relays, media servers and voice servers do handle, and what is left outside the encryption.
+---
+
+import Row from "../../../components/docs/Row.astro";
+import Rows from "../../../components/docs/Rows.astro";
+import WireView from "../../../components/mock/WireView.astro";
+
+**No server can read your messages, open your files or listen to your calls.**
+They are encrypted on your device and decrypted on the devices of the people they
+are for. That holds for every server Armada uses, including one you host yourself.
+
+<WireView />
+
+## [i/lock] What nobody in between can see
+
+<Rows>
+  <Row icon="messages-square" tone="success" title="Messages">
+    Text, replies, reactions, edits and polls, in communities and direct messages.
+  </Row>
+  <Row icon="image" tone="success" title="Attachments">
+    Encrypted before upload. The media server stores scrambled bytes.
+  </Row>
+  <Row icon="phone" tone="success" title="Calls">
+    Voice, video and screens. The voice server passes on packets it can't decrypt.
+  </Row>
+  <Row icon="users" tone="success" title="Who is in a community">
+    Its name, channels, roles and member list are encrypted too.
+  </Row>
+</Rows>
+
+## [i/mail] What is on the envelope
+
+A server has to receive a sealed message in order to pass it on. So it can tell
+that something arrived, as a postal worker can tell a letter did, without knowing
+what it says.
+
+| Server | Handles | Never learns |
+| --- | --- | --- |
+| [i/waypoints] Relay | Sealed events: when each arrived and roughly how big it is | What it says, who wrote it, or which community it's for |
+| [i/flower-2] Media server | Sealed files, their size, and the key that uploaded them | What is in them |
+| [i/app/hub] Voice server | Sealed audio and video, and how many are connected | What is said or shown, names, or which community it is |
+| [i/globe] Web host | A request for the app | Your key, or the part of an invite after the `#` |
+
+Like any website, each one also sees the IP address you connect from. To hide
+that, use a VPN or Tor. An [armada-stack](/self-hosting/armada-stack/) server has
+an onion address built in.
+
+A channel keeps the same address on a relay until its community changes keys, so
+a relay can count how busy that address is. It can't tell what the address is.
+
+## [i/globe] What is public on purpose
+
+- [i/circle-user] **Your profile.** Your name, picture and follows are ordinary
+  public Nostr events, so other apps can show them.
+- [i/link] **Images linked from other sites** load from those sites, which see
+  your IP address as they would in a browser.
+  **[i/settings] Settings › [i/shield-check] Privacy & safety** can send them
+  through a proxy.
+
+## [i/users] What members can see
+
+Members are inside the encryption. Anyone in a community can read its public
+channels, see the member list, and copy what they read. Disappearing messages
+limit what is left behind later, not what someone in the room can save.
+
+## [i/cable] What a bridge changes
+
+A bridge is the exception. It copies messages out of the encrypted community to
+[Discord](/self-hosting/discord-bridge/) or [Matrix](/self-hosting/matrix-bridge/),
+where they can be read. Nothing crosses until someone who can manage the channel
+approves it.
+
+The protocol's own [threat model](https://concordprotocol.org/learn/threat-model/)
+goes into more depth.

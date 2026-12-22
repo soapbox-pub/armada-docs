@@ -1,0 +1,50 @@
+---
+/** The app's settings, open where a server of your own goes. Hints are the app's own words. */
+import Icon from "../Icon.astro";
+import Figure from "./Figure.astro";
+import Via from "./Via.astro";
+
+interface Props {
+  pane: "home" | "media" | "voice";
+}
+const { pane } = Astro.props;
+const PANES = {
+  home: {
+    page: "Relays",
+    icon: "waypoints",
+    section: "Home",
+    hint: "Stores your profile, follows and settings.",
+    hosts: ["relay.example.com", "relay.ditto.pub"],
+  },
+  media: {
+    page: "Relays",
+    icon: "waypoints",
+    section: "Media",
+    hint: "Your uploads go here. Links use the first server.",
+    hosts: ["blossom.example.com", "blossom.ditto.pub"],
+  },
+  voice: { page: "Voice", icon: "mic", section: "Voice server", hint: "", hosts: [] },
+};
+const { page, icon, section, hint, hosts } = PANES[pane];
+---
+
+<Figure alt={`Armada's settings, ${page} page, with your own server in ${section}.`}>
+  <div class="m-settings">
+    <div class="m-panel m-bar"><Icon name="settings" /><span>Settings</span><Icon name="chevron-right" /><Icon name={icon} /><b>{page}</b></div>
+    <div class="m-panel m-set">
+      <span class="m-set-head"><b>{section}</b>{pane === "voice" && <Via via="sfu" />}</span>
+      {hint && <span class="m-set-hint">{hint}</span>}
+      {hosts.map((host, n) => (
+        <span class="m-host"><i class="m-light" style={`animation-delay:${n * -0.7}s`} />{host}<span class="m-time">{[42, 88][n]} ms</span></span>
+      ))}
+      {pane === "voice" ? (
+        <Fragment>
+          <span class="m-field">https://av.example.com</span>
+          <span class="m-ok">Voice server reachable: av.example.com</span>
+        </Fragment>
+      ) : (
+        <span class="m-host m-add"><Icon name="plus" />Add</span>
+      )}
+    </div>
+  </div>
+</Figure>

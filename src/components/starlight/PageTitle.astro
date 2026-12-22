@@ -1,0 +1,19 @@
+---
+/** A page's banner: a Discover card, with the page's icon and its own sea. */
+import { pageOf } from "../../manual";
+import Icon from "../Icon.astro";
+import Sea from "../Sea.astro";
+
+const { entry, id } = Astro.locals.starlightRoute;
+const page = pageOf(id);
+---
+
+<div class="banner">
+  <div class="banner-art"><Sea hue={page.hue} seed={id} /></div>
+  <span class="banner-icon" style={`--hue: ${page.hue}`}><Icon name={page.icon} /></span>
+  <div>
+    {page.chapter && <p class="banner-chapter">{page.chapter}</p>}
+    {/* The id Starlight's table of contents links "Overview" to. */}
+    <h1 id="_top">{entry.data.title}</h1>
+  </div>
+</div>

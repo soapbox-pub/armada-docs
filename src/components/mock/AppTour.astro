@@ -1,0 +1,76 @@
+---
+/** The app window with its parts numbered, and the key to the numbers. */
+import Icon from "../Icon.astro";
+import Figure from "./Figure.astro";
+import Message from "./Message.astro";
+
+const PARTS = [
+  { icon: "layout-grid", name: "Communities", text: "Everything you've joined, whichever relays it lives on." },
+  { icon: "hash", name: "Channels", text: "Text, voice and forum channels. A lock marks a private one." },
+  { icon: "messages-square", name: "Messages", text: "Encrypted on your device before they are sent." },
+  { icon: "users", name: "Members", text: "Grouped by role. The crown is the owner." },
+  { icon: "message-square-plus", name: "Composer", text: "Files, emoji, GIFs and voice messages." },
+];
+---
+
+<Figure alt="The Armada window, with its communities, channels, messages, members and composer numbered 1 to 5.">
+  <div class="m-app">
+    <div class="m-rail">
+      <span class="m-num">1</span>
+      <span class="m-tile" style="--hue:330"><Icon name="gamepad-2" /></span>
+      <span class="m-tile m-on" style="--hue:195"><Icon name="braces" /></span>
+      <span class="m-tile" style="--hue:35"><Icon name="book-open" /></span>
+      <span class="m-tile" style="--hue:270"><Icon name="music" /></span>
+      <span class="m-tile m-flat"><Icon name="plus" /></span>
+      <span class="m-tile m-flat"><Icon name="compass" /></span>
+    </div>
+    <div class="m-panel m-channels">
+      <span class="m-num">2</span>
+      <b class="m-head">Modding Den<Icon name="chevron-down" /></b>
+      <span class="m-cat">Team</span>
+      <span class="m-ch m-on"><Icon name="hash" />general</span>
+      <span class="m-ch m-unread"><Icon name="hash" />standup</span>
+      <span class="m-ch"><Icon name="lock" />maintainers</span>
+      <span class="m-cat">Voice</span>
+      <span class="m-ch"><Icon name="volume-2" />workshop</span>
+      <span class="m-cat">Support</span>
+      <span class="m-ch"><Icon name="message-square-text" />help-desk</span>
+    </div>
+    <div class="m-main">
+      <div class="m-panel m-bar"><Icon name="hash" /><b>general</b><Icon name="phone" /><Icon name="search" /></div>
+      <div class="m-timeline">
+        <span class="m-num">3</span>
+        <Message name="juno" time="1h">anyone else seeing the crash on world load?</Message>
+        <Message name="tunnelsnake" time="1h">yep, only on the new loader. fixing</Message>
+        <Message name="nullbyte" time="1m" class="m-pop">
+          ci is green on the loader branch
+          <span class="m-react">✅ 2</span>
+        </Message>
+      </div>
+      <div class="m-panel m-composer"><span class="m-num">5</span><Icon name="plus" /><span>Message #general</span><Icon name="smile" /><Icon name="mic" /></div>
+    </div>
+    <div class="m-panel m-members">
+      <span class="m-num">4</span>
+      <span class="m-cat">Admins · 1</span>
+      <span class="m-mem"><span class="m-avatar">P</span>pixelwitch<Icon name="crown" /></span>
+      <span class="m-cat m-green">Maintainers · 1</span>
+      <span class="m-mem"><span class="m-avatar">N</span>nullbyte</span>
+      <span class="m-cat m-blue">Contributors · 2</span>
+      <span class="m-mem"><span class="m-avatar">J</span>juno</span>
+      <span class="m-mem"><span class="m-avatar">T</span>tunnelsnake</span>
+    </div>
+  </div>
+</Figure>
+<ol class="m-key not-content">
+  {
+    PARTS.map(({ icon, name, text }, n) => (
+      <li>
+        <span class="m-num">{n + 1}</span>
+        <span>
+          <b><Icon name={icon} />{name}</b>
+          <span>{text}</span>
+        </span>
+      </li>
+    ))
+  }
+</ol>

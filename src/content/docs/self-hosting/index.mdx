@@ -12,44 +12,56 @@ import Rows from "../../../components/docs/Rows.astro";
 don't need a database, a reverse proxy or Docker.
 
 <Rows title="Pick one">
-  <Row icon="server" tone="primary" title="armada-stack" href="/self-hosting/armada-stack/">
+  <Row icon="layers" tone="primary" title="armada-stack" href="/self-hosting/armada-stack/">
     On a Linux server of its own. One command, about a minute.
   </Row>
-  <Row icon="container" tone="accent2" title="armada-podman" href="/self-hosting/armada-podman/">
+  <Row icon="si:podman" tone="accent2" title="armada-podman" href="/self-hosting/armada-podman/">
     The same program in a rootless container, for a machine that does other things.
   </Row>
 </Rows>
 
-## What you get
+## [i/package-open] What you get
 
-| Part | What it does |
-| --- | --- |
-| Web app | Armada at your domain, kept up to date by itself |
-| Relay | Stores communities, direct messages and profiles |
-| Blossom server | Stores encrypted attachments |
-| Calls | LiveKit and its broker, built in |
-| Push | Notifications while the app is closed |
-| HTTPS and Tor | A Let's Encrypt certificate and an onion address |
+<Rows>
+  <Row icon="app-window" tone="primary" title="Web app">
+    Armada at your domain, kept up to date by itself.
+  </Row>
+  <Row icon="waypoints" tone="accent2" title="Relay">
+    Stores communities, direct messages and profiles.
+  </Row>
+  <Row icon="flower-2" tone="primary" title="Blossom server">
+    Stores encrypted attachments.
+  </Row>
+  <Row icon="app:hub" tone="warning" title="Calls">
+    LiveKit and its broker, built in.
+  </Row>
+  <Row icon="bell" tone="success" title="Push">
+    Notifications while the app is closed.
+  </Row>
+  <Row icon="shield-check" tone="accent2" title="HTTPS and Tor">
+    A Let's Encrypt certificate and an onion address.
+  </Row>
+</Rows>
 
-## What you need
+## [i/clipboard-list] What you need
 
-- A Linux machine, x86_64 or ARM64. 2 CPUs and 4 GB of RAM is plenty to start.
-- A domain or subdomain, such as `armada.example.com`.
-- These ports open to the internet:
+- [i/cpu] A Linux machine, x86_64 or ARM64. 2 CPUs and 4 GB of RAM is plenty to start.
+- [i/globe] A domain or subdomain, such as `armada.example.com`.
+- [i/door-open] These ports open to the internet:
 
 | Port | For |
 | --- | --- |
 | 80/tcp, 443/tcp | The site, the relay and uploads |
 | 7881/tcp, 7882/udp | Calls. Without them calls connect and stay silent |
 
-## What hosting changes
+## [i/scale] What hosting changes
 
 You choose the name, the default servers and how long things are kept. You don't
 get to read your users' communities, because the relay holds only ciphertext.
 
 People don't have to use your site to use your server. The regular Armada apps
-can add your relay under **Settings › Relays**, your voice server under
-**Settings › Voice**, and join the same communities. An invite link on your
+can add your relay under **[i/settings] Settings › [i/waypoints] Relays**, your voice server under
+**[i/settings] Settings › [i/mic] Voice**, and join the same communities. An invite link on your
 domain opens in the browser, since the installed apps only claim `armada.buzz`
 links.
 
@@ -60,10 +72,10 @@ reason not to.
 :::
 
 <Rows title="Add to it">
-  <Row icon="hash" tone="primary" title="Discord bridge" href="/self-hosting/discord-bridge/">
+  <Row icon="si:discord" tone="primary" title="Discord bridge" href="/self-hosting/discord-bridge/">
     Link channels, or import a whole server.
   </Row>
-  <Row icon="boxes" tone="success" title="Matrix bridge" href="/self-hosting/matrix-bridge/">
+  <Row icon="si:matrix" tone="success" title="Matrix bridge" href="/self-hosting/matrix-bridge/">
     Link rooms, or mirror a community as a space.
   </Row>
 </Rows>

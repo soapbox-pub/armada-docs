@@ -1,0 +1,21 @@
+---
+/**
+ * Install steps by distribution, each tab with its mark. Takes Starlight's
+ * `<TabItem>`s in the order of `names`. The choice follows the reader between pages.
+ */
+import { Tabs } from "@astrojs/starlight/components";
+
+import { iconUrl } from "../../lib/icons";
+
+interface Props {
+  /** Simple Icons names, one per tab. */
+  icons?: string[];
+  syncKey?: string;
+}
+const { icons = ["debian", "ubuntu", "fedora", "redhat"], syncKey = "distro" } = Astro.props;
+const style = icons.map((name, n) => `--t${n + 1}:${iconUrl(`si:${name}`)}`).join(";");
+---
+
+<div class="mark-tabs" style={style}>
+  <Tabs syncKey={syncKey}><slot /></Tabs>
+</div>

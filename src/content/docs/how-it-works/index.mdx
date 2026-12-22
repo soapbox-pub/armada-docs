@@ -5,15 +5,19 @@ sidebar:
   label: Overview
 ---
 
+import AppTour from "../../../components/mock/AppTour.astro";
+import InviteLink from "../../../components/mock/InviteLink.astro";
 import Row from "../../../components/docs/Row.astro";
 import Rows from "../../../components/docs/Rows.astro";
 
 Armada is a community chat app: channels, roles, threads, voice and invites. It
 is open source, end-to-end encrypted, and runs on [Nostr](https://github.com/nostr-protocol/nostr)
-relays. Servers still carry your messages, but none of them can read a message,
-list a community's members, or decide who is in charge.
+relays. Servers carry your messages, but none of them can read a message, list a
+community's members, or decide who is in charge.
 
-## Your account is a key
+<AppTour />
+
+## [i/key-round] Your account is a key
 
 Signing up makes a key pair. The public half is who you are, and the private
 half signs what you do. No company holds the account, so nobody can suspend it,
@@ -28,42 +32,45 @@ The same key works on web, desktop and mobile, and in other Nostr apps. Your
 settings and list of communities are stored encrypted on relays, which is how
 they reach your other devices.
 
-## Relays carry the messages
+## [i/waypoints] Relays carry the messages
 
 A relay is a server that stores events and hands them to whoever asks. Armada
 uses several at once, so one going down doesn't take your communities with it.
 
-- **Home relays** hold your account: profile, follows, settings.
-- **A community's relays** hold its messages. The list belongs to the community
-  and comes with the invite, so members use the same ones wherever they signed up.
+- [i/house] **Home relays** store your profile, follows and settings. Yours are in
+  **[i/settings] Settings › [i/waypoints] Relays**.
+- [i/users] **A community's relays** hold its messages. The list belongs to the
+  community and comes with the invite, so members use the same ones wherever they
+  signed up. It is in the community's **[i/settings] Settings › [i/radio] Network**.
 
-Both are under **Settings › Relays** and the community's own settings.
-
-## A community is a shared key
+## [i/users] A community is a shared key
 
 Communities use the [Concord protocol](https://concordprotocol.org).
 
-- **Having the key makes you a member.** An invite link carries it in the part
-  after the `#`, which browsers never send to a server.
-- **Signatures decide who is in charge.** Every role, grant and ban is signed,
-  and each member's app checks that it traces back to the owner.
-- **Removing someone can mean changing the key.** A ban hides them at once.
-  Giving everyone else a new key is what stops them reading on.
+<InviteLink />
 
-Private channels have keys of their own, given only to the people let in.
+- [i/ticket] **Having the key makes you a member.** An invite link carries it after
+  the `#`, a part browsers never send to a server.
+- [i/crown] **Signatures decide who is in charge.** Every role, grant and ban is
+  signed, and each member's app checks that it traces back to the owner.
+- [i/ban] **Removing someone can mean changing the key.** A ban hides them at once.
+  Giving everyone else a new key is what stops them reading on.
+- [i/lock] **Private channels** have keys of their own, given only to the people
+  let in.
 
 Because it is a protocol, the same community opens in
 [other Concord apps](https://concordprotocol.org/clients/) too.
 
-## Files go to media servers
+## [i/image] Files go to media servers
 
 Pictures and files are uploaded to [Blossom](/self-hosting/blossom/) servers,
 which store them by hash. In a community or a direct message they are encrypted
-first. Public things, such as your profile picture, are not.
+first, and the server holds only scrambled bytes. Public things, such as your
+profile picture, are not encrypted.
 
 <Rows title="Keep reading">
-  <Row icon="key" tone="primary" title="What each server sees" href="/how-it-works/privacy/">
-    What leaks, and to whom.
+  <Row icon="eye-off" tone="primary" title="What each server sees" href="/how-it-works/privacy/">
+    Never your messages. Here is what's left.
   </Row>
   <Row icon="phone" tone="success" title="Calls" href="/how-it-works/calls/">
     Voice, video and screen sharing.

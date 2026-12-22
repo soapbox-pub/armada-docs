@@ -1,0 +1,18 @@
+---
+/** An invite link taken apart at the `#`. */
+import Icon from "../Icon.astro";
+import Figure from "./Figure.astro";
+---
+
+<Figure alt="An invite link. The part before the # goes to the web server. The part after it is the community's key and stays on your device.">
+  <div class="m-link">
+    <span class="m-link-part">
+      <code>armada.buzz/invite/naddr1qvz…</code>
+      <span><Icon name="globe" />Finds the invite. The web server sees this.</span>
+    </span>
+    <span class="m-link-part m-link-key">
+      <code>#kQ3x9fT…</code>
+      <span><Icon name="key-round" />The key. It never leaves your device.</span>
+    </span>
+  </div>
+</Figure>

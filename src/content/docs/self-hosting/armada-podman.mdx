@@ -12,7 +12,7 @@ compiles nothing. It downloads the release binary and checks its sha256.
 
 You need systemd and Podman 4.4 or newer.
 
-## Choose how it is reached
+## [i/route] Choose how it is reached
 
 | | Direct | Behind a proxy |
 | --- | --- | --- |
@@ -23,7 +23,7 @@ You need systemd and Podman 4.4 or newer.
 Behind a proxy, armada listens on port 8080. Keep that port off the internet.
 Calls never go through the proxy, so 7881 and 7882 must reach the machine itself.
 
-## Install
+## [i/download] Install
 
 <Steps>
 
@@ -85,7 +85,7 @@ Calls never go through the proxy, so 7881 and 7882 must reach the machine itself
 
 </Steps>
 
-## Set up the proxy
+## [i/arrow-left-right] Set up the proxy
 
 It must pass WebSocket upgrades, allow 100 MB request bodies, and append the
 visitor's address to `X-Forwarded-For`. In Caddy:
@@ -107,7 +107,7 @@ armada.example.com {
 }
 ```
 
-## Check it
+## [i/list-checks] Check it
 
 ```sh
 curl -s https://armada.example.com/_armada/status.json
@@ -115,7 +115,7 @@ curl -s https://armada.example.com/_armada/status.json
 
 It says `downloading` with a count, then `live`.
 
-## Settings
+## [i/sliders-horizontal] Settings
 
 Set these as `Environment=` lines in `armada.container`.
 
@@ -133,7 +133,7 @@ For anything else in [Configuration](/self-hosting/configuration/), mount your
 own file at `/etc/armada/armada.toml`. The variables are then ignored, so set
 `public_url` in it, and keep `storage_dir = "/var/lib/armada"`.
 
-## Commands, backups and upgrades
+## [i/terminal] Commands, backups and upgrades
 
 armada's commands run inside the container:
 
@@ -157,7 +157,7 @@ podman build -t armada-stack .
 systemctl --user restart armada
 ```
 
-## Networking
+## [i/network] Networking
 
 The service uses the host's network. Calls send thousands of UDP packets a
 second, and armada's limits and bans go by each visitor's real address. Avoid

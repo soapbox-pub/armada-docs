@@ -14,8 +14,10 @@
  * sidebar and a content column and lose the whole effect.
  */
 import "../styles/theme.css";
+import "../styles/icons.css";
 import "../styles/controls.css";
 
+import FootLinks from "../components/FootLinks.astro";
 import { OG_IMAGE, SITE_DESCRIPTION, SITE_TITLE, SITE_URL, LINKS } from "../consts";
 
 interface Props {
@@ -138,18 +140,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site ?? SITE_URL).href;
       <slot />
     </main>
 
-    <footer class="footer">
-      <p class="sign-off">
-        <span class="prompt">$</span> sail the seas<span class="caret" aria-hidden="true">_</span>
-      </p>
-      <nav aria-label="Footer">
-        <a href="/how-it-works/">How it works</a>
-        <a href="/self-hosting/">Self-hosting</a>
-        <a href={LINKS.app} rel="noreferrer">Armada</a>
-        <a href={LINKS.downloads} rel="noreferrer">Downloads</a>
-        <a href={LINKS.repo} rel="noreferrer">Source</a>
-      </nav>
-    </footer>
+    <footer class="footer"><FootLinks /></footer>
 
     <style>
       :global(html) {
@@ -159,6 +150,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site ?? SITE_URL).href;
 
       :global(body) {
         margin: 0;
+        position: relative;
         min-height: 100%;
         background-color: hsl(var(--background));
         color: hsl(var(--foreground));
@@ -223,8 +215,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site ?? SITE_URL).href;
         color: hsl(var(--muted-foreground));
       }
 
-      .topbar nav,
-      .footer nav {
+      .topbar nav {
         display: flex;
         flex-wrap: wrap;
         gap: 0.5rem 1.5rem;
@@ -233,45 +224,22 @@ const canonical = new URL(Astro.url.pathname, Astro.site ?? SITE_URL).href;
         letter-spacing: 0.02em;
       }
 
-      .topbar nav a,
-      .footer nav a {
+      .topbar nav a {
         color: hsl(var(--muted-foreground));
         text-decoration: none;
         transition: color 0.15s ease;
       }
-      .topbar nav a:hover,
-      .footer nav a:hover {
+      .topbar nav a:hover {
         color: hsl(var(--foreground));
       }
 
+      /* Afloat on the sea, in the first screen: there is nothing below it. */
       .footer {
-        position: relative;
+        position: absolute;
         z-index: 10;
+        inset: auto 0 max(1.25rem, env(safe-area-inset-bottom, 0px));
         display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        justify-content: space-between;
-        gap: 1rem 2rem;
-        padding: 2rem clamp(1rem, 5vw, 2.5rem)
-          max(2rem, env(safe-area-inset-bottom, 0px));
-        border-top: 1px solid hsl(var(--chrome-divider));
-        background: hsl(var(--chrome-deep));
-      }
-
-      /* The sign-off returns to the hero's prompt: same cyan `$`, same rose
-         line, same blinking caret as the wordmark — the page ends at the
-         terminal it opened on. */
-      .sign-off {
-        margin: 0;
-        font-family: var(--font-mono);
-        font-size: 0.9375rem;
-        color: hsl(var(--primary));
-      }
-      .prompt {
-        color: hsl(var(--accent2));
-      }
-      .caret {
-        animation: armada-caret 1s step-end infinite;
+        justify-content: center;
       }
     </style>
   </body>

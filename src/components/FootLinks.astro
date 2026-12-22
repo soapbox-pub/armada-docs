@@ -1,0 +1,12 @@
+---
+/** The site's foot: the app's bottom bar, afloat on the sea. */
+import { LINKS } from "../consts";
+import Icon from "./Icon.astro";
+---
+
+<nav class="foot-bar" aria-label="Footer">
+  <a href={LINKS.app}><Icon name="sailboat" />Open Armada</a>
+  <a href={LINKS.downloads}><Icon name="download" />Downloads</a>
+  <a href={LINKS.concord}><Icon name="book-open" />Concord protocol</a>
+  <a href={LINKS.repo}><Icon name="git-branch" />Source</a>
+</nav>

@@ -1,0 +1,154 @@
+---
+/**
+ * The app's `CommunitySea`: the ASCII sea on a Discover card, coloured by height
+ * from deep water to foam. The app freezes it; here it drifts, slowly, while on
+ * screen.
+ */
+interface Props {
+  /** Base hue. Without one it is the brand's sea, on no ground of its own. */
+  hue?: number;
+  /** Any string: picks the shape of the waves. */
+  seed: string;
+  class?: string;
+}
+const { hue, seed, class: className } = Astro.props;
+---
+
+<canvas class:list={["sea-canvas", className]} data-hue={hue} data-seed={seed} aria-hidden="true"></canvas>
+
+<style>
+  .sea-canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+</style>
+
+<script>
+  const CH = 14;
+  const FPS = 8;
+  /** Trough to foam: the glyphs each depth band draws with. */
+  const BANDS = [" .", ".,", ",-", "-~", "≈"];
+  const FOAM = 0.8;
+  const FONT = "bold 13px ui-monospace, SFMono-Regular, Menlo, monospace";
+
+  function seedOf(id: string): number {
+    let h = 5381;
+    for (let i = 0; i < id.length; i++) h = (Math.imul(h, 33) + id.charCodeAt(i)) >>> 0;
+    return h;
+  }
+
+  function mount(canvas: HTMLCanvasElement) {
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+    const seed = seedOf(canvas.dataset.seed ?? "");
+    const pick = (shift: number, mod: number) => (seed >>> shift) % mod;
+    const scale = 0.7 + pick(12, 60) / 100;
+    const lean = (pick(14, 2) ? 1 : -1) * (0.3 + pick(16, 50) / 100);
+    const rough = 0.4 + pick(18, 50) / 100;
+    const start = (seed % 6283) / 1000;
+
+    const palette = () => {
+      if (canvas.dataset.hue === undefined) {
+        const css = getComputedStyle(canvas);
+        const swell = css.getPropertyValue("--accent2");
+        const crest = css.getPropertyValue("--primary");
+        return {
+          ground: "",
+          stops: [0.25, 0.4, 0.55, 0.75].map((a) => `hsl(${swell} / ${a})`).concat(`hsl(${crest})`),
+        };
+      }
+      const deep = Number(canvas.dataset.hue);
+      const turn = (pick(3, 2) ? 1 : -1) * (25 + pick(5, 70));
+      const mid = (deep + turn + 360) % 360;
+      const foam = (deep + turn * 2 + 140 + pick(9, 60) + 360) % 360;
+      return {
+        ground: `hsl(${deep} 50% 9%)`,
+        stops: [
+          `hsl(${deep} 60% 34%)`,
+          `hsl(${deep} 70% 46%)`,
+          `hsl(${mid} 75% 55%)`,
+          `hsl(${mid} 80% 66%)`,
+          `hsl(${foam} 95% 78%)`,
+        ],
+      };
+    };
+
+    let colours = palette();
+    let phase = start;
+
+    const paint = () => {
+      const w = canvas.clientWidth;
+      const h = canvas.clientHeight;
+      if (!w || !h) return;
+      const dpr = Math.min(2, devicePixelRatio || 1);
+      if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+        canvas.width = Math.round(w * dpr);
+        canvas.height = Math.round(h * dpr);
+      }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.globalAlpha = 1;
+      ctx.clearRect(0, 0, w, h);
+      if (colours.ground) {
+        ctx.fillStyle = colours.ground;
+        ctx.fillRect(0, 0, w, h);
+      }
+      ctx.font = FONT;
+      ctx.textBaseline = "top";
+      const cw = ctx.measureText("0").width || 8;
+      const cols = Math.ceil(w / cw);
+      const rows = Math.ceil(h / CH);
+      for (let y = 0; y < rows; y++) {
+        const near = 0.55 + 0.45 * (y / Math.max(rows - 1, 1));
+        const amp = 0.32 + 0.68 * near;
+        const freq = (0.3 - 0.2 * near) * scale;
+        ctx.globalAlpha = near;
+        // One fillText per run of a band, not per cell.
+        let run = "";
+        let band = -1;
+        let from = 0;
+        const flush = () => {
+          if (!run.trim()) return;
+          ctx.fillStyle = colours.stops[band];
+          ctx.fillText(run, from * cw, y * CH);
+        };
+        for (let x = 0; x < cols; x++) {
+          const height =
+            Math.sin(x * freq + phase * 0.9 + y * lean) +
+            rough * Math.sin(x * freq * 2.3 - phase * 1.35 + y * 0.29) +
+            0.4 * Math.sin(x * freq * 0.45 + phase * 0.5 - y * 0.17);
+          const n = Math.max(0, Math.min(0.999, 0.5 + height * amp * 0.25));
+          const next = n > FOAM ? 4 : Math.min(3, Math.floor((n / FOAM) * 4));
+          if (next !== band) {
+            flush();
+            run = "";
+            band = next;
+            from = x;
+          }
+          run += BANDS[next][(x + y) % BANDS[next].length];
+        }
+        flush();
+      }
+    };
+
+    new ResizeObserver(paint).observe(canvas);
+    new MutationObserver(() => {
+      colours = palette();
+      paint();
+    }).observe(document.documentElement, { attributeFilter: ["data-theme"] });
+
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let timer = 0;
+    new IntersectionObserver(([entry]) => {
+      clearInterval(timer);
+      if (!entry.isIntersecting) return;
+      timer = window.setInterval(() => {
+        if (document.hidden) return;
+        phase += 0.5 / FPS;
+        paint();
+      }, 1000 / FPS);
+    }).observe(canvas);
+  }
+
+  document.querySelectorAll<HTMLCanvasElement>(".sea-canvas").forEach(mount);
+</script>

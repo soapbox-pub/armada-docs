@@ -3,6 +3,8 @@ title: Voice server
 description: Run a standalone voice and video server for Armada with armada-av, a blind token broker in front of LiveKit, and choose who uses it.
 ---
 
+import SettingsPane from "../../../components/mock/SettingsPane.astro";
+
 :::note
 [armada-stack](/self-hosting/armada-stack/) already includes one. Run a separate
 one to put calls on their own machine or share it between sites.
@@ -12,7 +14,7 @@ one to put calls on their own machine or share it between sites.
 is a broker, [LiveKit](https://livekit.io) and HTTPS in one Compose file.
 [Calls](/how-it-works/calls/) explains what each does.
 
-## Run it
+## [i/si/docker] Run it
 
 ```sh
 git clone https://relay.ngit.dev/npub1scvyzz02ayma34hesz62pdrd5nhsmxp74hjq8msmfs9khh3r3drsnw68d8/armada-av.git
@@ -35,7 +37,7 @@ docker compose up -d
 
 Open 80/tcp, 443/tcp, 7881/tcp and 7882/udp.
 
-## Check it
+## [i/list-checks] Check it
 
 ```sh
 curl -si https://av.example.com/.well-known/concord/av | head -1
@@ -47,16 +49,18 @@ person keeps dropping, check 7881/tcp, the fallback for networks that block UDP.
 If you use your own proxy, LiveKit's address is `wss://av.example.com` with no
 `/rtc` on the end. The app adds that.
 
-## Use it
+## [i/plug] Use it
 
-- **For one person:** **Settings › Voice**, for direct messages and communities
+<SettingsPane pane="voice" />
+
+- [i/user] **For one person:** **[i/settings] Settings › [i/mic] Voice**, for direct messages and communities
   that set no voice server.
-- **For a community:** the community's settings, under **Voice servers**. Calls
+- [i/users] **For a community:** its **[i/settings] Settings › [i/radio] Network**. Calls
   there then use only those, which keeps everyone in one call.
-- **For everyone on your site:** `CONCORD_AV_SERVERS` in
+- [i/globe] **For everyone on your site:** `CONCORD_AV_SERVERS` in
   [Configuration](/self-hosting/configuration/).
 
-## Who can use it
+## [i/users] Who can use it
 
 Anyone who has the address. The broker can't tell communities apart, so it can't
 allow only yours. It limits requests per address, and you can cap a room's size

@@ -1,0 +1,65 @@
+---
+/** The two ways a call travels, in the app's own marks and colours. */
+import Icon from "../Icon.astro";
+import Figure from "./Figure.astro";
+import Via from "./Via.astro";
+
+const PEOPLE = [
+  { name: "P", x: 100, y: 28 },
+  { name: "J", x: 30, y: 122 },
+  { name: "N", x: 170, y: 122 },
+];
+const HUB = { x: 100, y: 88 };
+const maps = [
+  {
+    via: "sfu" as const,
+    title: "Voice server",
+    text: "Everyone sends to one server, which passes it on.",
+    lines: PEOPLE.map((p) => [p, HUB]),
+  },
+  {
+    via: "p2p" as const,
+    title: "Peer to peer",
+    text: "Everyone sends to everyone else.",
+    lines: PEOPLE.map((p, n) => [p, PEOPLE[(n + 1) % 3]]),
+  },
+];
+---
+
+<Figure alt="Left: three people in a call, each linked to a LiveKit server in the middle. Right: the same three linked directly to each other over iroh. Every link carries a lock.">
+  <div class="m-calls">
+    {
+      maps.map(({ via, title, text, lines }) => (
+        <div class:list={["m-panel", "m-call", via]}>
+          <span class="m-call-head">
+            <b>{title}</b>
+            <Via via={via} />
+          </span>
+          <div class="m-map">
+            <svg viewBox="0 0 200 150" aria-hidden="true">
+              {lines.map(([a, b]) => (
+                <Fragment>
+                  <line class="m-wireline" x1={a.x} y1={a.y} x2={b.x} y2={b.y} />
+                  <line class="m-flow" x1={a.x} y1={a.y} x2={b.x} y2={b.y} />
+                  <line class="m-flow m-back" x1={b.x} y1={b.y} x2={a.x} y2={a.y} />
+                </Fragment>
+              ))}
+            </svg>
+            {PEOPLE.map((p, n) => (
+              <span class:list={["m-avatar", "m-node", { "m-speaking": n === 0 }]} style={`left:${p.x / 2}%;top:${p.y / 1.5}%`}>
+                {p.name}
+              </span>
+            ))}
+            {via === "sfu" && (
+              <span class="m-server m-node" style={`left:${HUB.x / 2}%;top:${HUB.y / 1.5}%`}>
+                <Icon name="app:hub" />
+              </span>
+            )}
+          </div>
+          <span class="m-call-text">{text}</span>
+          <span class="m-call-lock"><Icon name="lock" />Encrypted on each member's device</span>
+        </div>
+      ))
+    }
+  </div>
+</Figure>

@@ -1,0 +1,14 @@
+---
+/** Frames an illustration: a picture to a screen reader, with a caption under it. */
+interface Props {
+  /** What the picture shows, for someone who can't see it. */
+  alt: string;
+  caption?: string;
+}
+const { alt, caption } = Astro.props;
+---
+
+<figure class="mock not-content">
+  <div class="mock-stage" role="img" aria-label={alt}><slot /></div>
+  {caption && <figcaption>{caption}</figcaption>}
+</figure>

@@ -1,11 +1,12 @@
 ---
-/** The app's channel header: a `#`, the page's name, then the tools. */
+/** The app's channel header: the page's icon and name, then the tools. */
 import Search from "@astrojs/starlight/components/Search.astro";
-import { Hash } from "@lucide/astro";
 
 import { LINKS } from "../../consts";
+import { pageOf } from "../../manual";
+import Icon from "../Icon.astro";
 
-const { entry } = Astro.locals.starlightRoute;
+const { entry, id } = Astro.locals.starlightRoute;
 ---
 
 <div class="topbar">
@@ -13,7 +14,7 @@ const { entry } = Astro.locals.starlightRoute;
     <img src="/logo.svg" width="28" height="28" alt="" />
   </a>
   <span class="topbar-title" aria-hidden="true">
-    <Hash size={18} />
+    <Icon name={pageOf(id).icon} />
     <span>{entry.data.title}</span>
   </span>
   <Search />

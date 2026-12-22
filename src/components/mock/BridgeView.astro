@@ -1,0 +1,28 @@
+---
+/** One conversation, seen from both ends of a bridge. */
+import Icon from "../Icon.astro";
+import Figure from "./Figure.astro";
+import Message from "./Message.astro";
+
+interface Props {
+  to: "Discord" | "Matrix";
+}
+const { to } = Astro.props;
+const mark = `si:${to.toLowerCase()}`;
+---
+
+<Figure alt={`A ${to} channel and an Armada channel side by side, holding the same two messages under the same names.`}>
+  <div class:list={["m-wire", "m-bridge", to.toLowerCase()]}>
+    <div class="m-panel">
+      <span class="m-view"><Icon name={mark} />{to}<span class="m-time"># general</span></span>
+      <Message name="riley" time="now" class="m-a">did the patch land?</Message>
+      <Message name="juno" time="now" class="m-d">just merged it</Message>
+    </div>
+    <span class="m-wire-gap"><Icon name="arrow-left-right" /></span>
+    <div class="m-panel">
+      <span class="m-view"><img src="/logo.svg" alt="" />Armada<span class="m-time"># general</span></span>
+      <Message name="riley" time="now" class="m-b">did the patch land?</Message>
+      <Message name="juno" time="now" class="m-c">just merged it</Message>
+    </div>
+  </div>
+</Figure>

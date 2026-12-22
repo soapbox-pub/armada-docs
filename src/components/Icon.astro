@@ -1,0 +1,12 @@
+---
+import { iconStyle } from "../lib/icons";
+
+interface Props {
+  /** See `src/lib/icons.ts`. */
+  name: string;
+  class?: string;
+}
+const { name, class: className } = Astro.props;
+---
+
+<span class:list={["i", className]} style={iconStyle(name)} aria-hidden="true"></span>

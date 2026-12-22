@@ -3,6 +3,7 @@ title: Matrix bridge
 description: Run the Armada Matrix bridge on your homeserver. Link a Matrix room to an Armada channel, or mirror a whole community as a Matrix space.
 ---
 
+import BridgeView from "../../../components/mock/BridgeView.astro";
 import { Steps } from "@astrojs/starlight/components";
 
 [armada-matrix-bridge](https://gitworkshop.dev/alexgleason.me/git.shakespeare.diy/armada-matrix-bridge)
@@ -18,12 +19,14 @@ homeserver. Nothing crosses until someone who can manage channels approves it on
 Armada.
 :::
 
-## What crosses
+<BridgeView to="Matrix" />
+
+## [i/arrow-left-right] What crosses
 
 Messages, replies, threads, attachments, reactions, edits, deletes and typing go
 both ways. Armada polls arrive as text. Calls, zaps and Mini Apps don't cross.
 
-## Set it up
+## [i/wrench] Set it up
 
 You need a homeserver you administer (a recent Synapse), PostgreSQL and Rust.
 
@@ -90,7 +93,7 @@ community keys. Lose it and those identities are gone. With encryption on, back
 up the `crypto/` directory too.
 :::
 
-## Link a room
+## [i/link] Link a room
 
 The usual way. Your Matrix room keeps its name, settings and permissions.
 
@@ -115,7 +118,7 @@ The usual way. Your Matrix room keeps its name, settings and permissions.
 
 </Steps>
 
-## Mirror a community
+## [i/copy] Mirror a community
 
 Send the bot a direct message with an invite link:
 
@@ -128,7 +131,7 @@ the community, the bot builds a space with a room for each channel and keeps the
 two in step. A private channel is left out until someone posts `/bridge include`
 in it.
 
-## Commands on Armada
+## [i/slash] Commands on Armada
 
 | Command | What it does |
 | --- | --- |
@@ -142,7 +145,7 @@ If your community approves people before they post, Matrix users need a role as
 well. The one set here is used, or one named "Matrix" or "Bridged". The bridge
 needs a role with **Manage roles**, ranked above it.
 
-## Encrypted rooms
+## [i/lock] Encrypted rooms
 
 The bridge can take part in encrypted Matrix rooms. Turn it on in both places:
 
@@ -159,7 +162,7 @@ experimental_features:
   msc4190_enabled: true
 ```
 
-## Managing it
+## [i/terminal] Managing it
 
 The operator's commands run on the bridge's machine, and need no Matrix admin
 account:

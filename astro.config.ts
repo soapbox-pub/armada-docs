@@ -1,10 +1,14 @@
 // @ts-check
+import { satteri } from "@astrojs/markdown-satteri";
 import sitemap from "@astrojs/sitemap";
 import starlight from "@astrojs/starlight";
 import { defineConfig } from "astro/config";
 
 import externalizeInlineScripts from "./scripts/externalize-inline-scripts.mjs";
 import { OG_IMAGE, SITE_DESCRIPTION, SITE_TITLE, SITE_URL } from "./src/consts";
+import { iconStyle, iconUrl } from "./src/lib/icons";
+import { markdownIcons } from "./src/lib/markdownIcons";
+import { MANUAL } from "./src/manual";
 
 export default defineConfig({
   /**
@@ -31,6 +35,9 @@ export default defineConfig({
    */
   vite: { build: { assetsInlineLimit: 0 } },
 
+  /** Adds `[i/name]` icons to Markdown (`src/lib/markdownIcons.ts`). */
+  markdown: { processor: satteri({ hastPlugins: [markdownIcons] }) },
+
   integrations: [
     externalizeInlineScripts(),
     starlight({
@@ -44,21 +51,31 @@ export default defineConfig({
        */
       customCss: [
         "./src/styles/theme.css",
+        "./src/styles/icons.css",
         "./src/styles/starlight.css",
         "./src/styles/controls.css",
+        "./src/styles/mock.css",
       ],
 
       components: {
         Header: "./src/components/starlight/Header.astro",
         Sidebar: "./src/components/starlight/Sidebar.astro",
+        PageTitle: "./src/components/starlight/PageTitle.astro",
+        Footer: "./src/components/starlight/Footer.astro",
       },
 
       expressiveCode: {
+        // Long commands wrap, as in the app, so none runs under the copy button.
+        defaultProps: { wrap: true },
         styleOverrides: {
           borderWidth: "0",
           codeBackground: "hsl(var(--chrome))",
           codeFontSize: "0.8125rem",
-          frames: { terminalBackground: "hsl(var(--chrome))", frameBoxShadowCssValue: "none" },
+          frames: {
+            terminalBackground: "hsl(var(--chrome))",
+            frameBoxShadowCssValue: "none",
+            copyIcon: iconUrl("copy"),
+          },
         },
       },
 
@@ -100,31 +117,10 @@ export default defineConfig({
        */
       lastUpdated: true,
 
-      /** Listed by hand, since one directory feeds three groups. */
-      sidebar: [
-        {
-          label: "How it works",
-          items: ["how-it-works", "how-it-works/privacy", "how-it-works/calls"],
-        },
-        {
-          label: "Self-hosting",
-          items: [
-            "self-hosting",
-            "self-hosting/armada-stack",
-            "self-hosting/armada-podman",
-            "self-hosting/configuration",
-            "self-hosting/operating",
-          ],
-        },
-        {
-          label: "Bridges",
-          items: ["self-hosting/discord-bridge", "self-hosting/matrix-bridge"],
-        },
-        {
-          label: "Separate services",
-          items: ["self-hosting/relay", "self-hosting/blossom", "self-hosting/av-server"],
-        },
-      ],
+      sidebar: MANUAL.map(({ label, pages }) => ({
+        label,
+        items: pages.map(({ id, icon }) => ({ slug: id, attrs: { style: iconStyle(icon) } })),
+      })),
     }),
 
     sitemap(),

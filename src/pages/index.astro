@@ -1,11 +1,8 @@
 ---
 /**
  * The homepage: a single full-viewport hero — the crest and wordmark over the
- * ASCII sea, and the two ways into the docs — and then the footer.
- *
- * There is deliberately nothing below the fold. The sea is still `sticky` with
- * its height cancelled, so the small amount of scroll the footer adds lifts the
- * waterline rather than sliding the ocean off the top of the screen.
+ * ASCII sea, the two ways into the docs, and the links afloat at the bottom.
+ * There is deliberately nothing below the fold.
  */
 import AsciiSea from "../components/AsciiSea.astro";
 import ArmadaCrest from "../components/brand/ArmadaCrest.astro";
@@ -97,7 +94,7 @@ const structuredData = {
     justify-content: center;
     gap: 2.5rem;
     margin-inline: auto;
-    padding-block: 6rem 4rem;
+    padding-block: 6rem 9rem;
     padding-inline: clamp(1.25rem, 5vw, 2rem);
     text-align: center;
   }

@@ -3,26 +3,56 @@ title: Nostr relay
 description: Run a standalone Nostr relay for Armada with ditto-relay, what a relay needs to support to carry Armada communities, and how to use it from the app.
 ---
 
+import { TabItem } from "@astrojs/starlight/components";
+import Distros from "../../../components/docs/Distros.astro";
+import SettingsPane from "../../../components/mock/SettingsPane.astro";
+
 :::note
 [armada-stack](/self-hosting/armada-stack/) already includes a relay. Run a
 separate one for general Nostr use, for text search, or on its own machine.
 :::
 
-## ditto-relay
+## [i/download] ditto-relay
 
 [ditto-relay](https://gitworkshop.dev/soapbox.pub/ditto-relay) is Soapbox's
 relay, written in Rust with its database and full-text search built in.
 
-```sh title="Debian, Ubuntu"
-sudo curl -fsSL -o /etc/apt/sources.list.d/ditto-relay.sources https://pkg.soapbox.pub/deb/soapbox.pub/ditto-relay/source
-sudo apt update
-sudo apt install ditto-relay
-```
+<Distros>
+  <TabItem label="Debian">
 
-```sh title="Fedora, RHEL"
-sudo curl -fsSL -o /etc/yum.repos.d/ditto-relay.repo https://pkg.soapbox.pub/rpm/soapbox.pub/ditto-relay/repo
-sudo dnf install ditto-relay
-```
+  ```sh
+  sudo curl -fsSL -o /etc/apt/sources.list.d/ditto-relay.sources https://pkg.soapbox.pub/deb/soapbox.pub/ditto-relay/source
+  sudo apt update
+  sudo apt install ditto-relay
+  ```
+
+  </TabItem>
+  <TabItem label="Ubuntu">
+
+  ```sh
+  sudo curl -fsSL -o /etc/apt/sources.list.d/ditto-relay.sources https://pkg.soapbox.pub/deb/soapbox.pub/ditto-relay/source
+  sudo apt update
+  sudo apt install ditto-relay
+  ```
+
+  </TabItem>
+  <TabItem label="Fedora">
+
+  ```sh
+  sudo curl -fsSL -o /etc/yum.repos.d/ditto-relay.repo https://pkg.soapbox.pub/rpm/soapbox.pub/ditto-relay/repo
+  sudo dnf install ditto-relay
+  ```
+
+  </TabItem>
+  <TabItem label="RHEL">
+
+  ```sh
+  sudo curl -fsSL -o /etc/yum.repos.d/ditto-relay.repo https://pkg.soapbox.pub/rpm/soapbox.pub/ditto-relay/repo
+  sudo dnf install ditto-relay
+  ```
+
+  </TabItem>
+</Distros>
 
 Set its address, and let it get its own certificate:
 
@@ -40,7 +70,7 @@ sudo systemctl enable --now ditto-relay
 For HTTPS it needs ports 80 and 443. To use a reverse proxy instead, leave out
 `[tls]` and forward to `127.0.0.1:13131`.
 
-## Other relays
+## [i/list-checks] Other relays
 
 Any general-purpose relay can carry Armada communities, such as
 [strfry](https://github.com/hoytech/strfry) or
@@ -51,12 +81,14 @@ Any general-purpose relay can carry Armada communities, such as
 - passes on kind `21059`, used for typing and calls.
 - allows events of 64 KB and more.
 
-## Use it
+## [i/plug] Use it
 
-- **For one person:** **Settings › Relays › Home**.
-- **For a community:** the community's settings, under **Relays**. Members follow
+<SettingsPane pane="home" />
+
+- [i/user] **For one person:** **[i/settings] Settings › [i/waypoints] Relays › Home**.
+- [i/users] **For a community:** its **[i/settings] Settings › [i/radio] Network**. Members follow
   along, and Armada copies the history over.
-- **For everyone on your site:** `RELAYS` in
+- [i/globe] **For everyone on your site:** `RELAYS` in
   [Configuration](/self-hosting/configuration/).
 
 Keep at least one of a community's current relays when you change them, or

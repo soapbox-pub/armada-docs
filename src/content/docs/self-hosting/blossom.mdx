@@ -1,69 +1,111 @@
 ---
 title: Blossom server
-description: Run a standalone Blossom media server for Armada, and the two storage settings that decide whether encrypted attachments are accepted and how long they last.
+description: Run ditto-blossom, Soapbox's Blossom media server, for Armada attachments and public files such as profile pictures, behind your own HTTPS proxy.
 ---
+
+import { Steps } from "@astrojs/starlight/components";
+import SettingsPane from "../../../components/mock/SettingsPane.astro";
 
 :::note
 [armada-stack](/self-hosting/armada-stack/) already includes a Blossom server, for
 encrypted files only. Run a separate one to host public files too, such as
-profile pictures, or to store files on S3.
+profile pictures, or to put storage on its own machine.
 :::
 
 [Blossom](https://github.com/hzrd149/blossom) servers store files by their
 SHA-256 hash. The same file has the same path on every server, so Armada can
 upload to several and use whichever answers.
 
-## Run blossom-server
+[ditto-blossom](https://gitworkshop.dev/soapbox.pub/ditto-blossom) is Soapbox's
+server. It keeps files on disk until their owner deletes them, and takes both
+encrypted attachments and public files.
 
-[blossom-server](https://github.com/hzrd149/blossom-server) is the reference
-implementation.
+## [i/download] Install
+
+You need [i/si/rust] [Rust](https://rustup.rs) and a C compiler to build it, and an
+ext4 or xfs disk for the files. On ZFS, use an ext4 zvol.
+
+<Steps>
+
+1. **Build it.** This takes a few minutes.
+
+   ```sh
+   git clone https://relay.ngit.dev/npub10qdp2fc9ta6vraczxrcs8prqnv69fru2k6s2dj48gqjcylulmtjsg9arpj/ditto-blossom.git
+   cd ditto-blossom
+   cargo build --release
+   ```
+
+2. **Install the program, its config and its service.**
+
+   ```sh
+   sudo cp target/release/ditto-blossom /usr/local/bin/
+   sudo cp contrib/ditto-blossom.toml /etc/ditto-blossom.toml
+   sudo cp contrib/ditto-blossom.service /etc/systemd/system/
+   sudo useradd --system --home /var/lib/ditto-blossom ditto-blossom
+   ```
+
+3. **Set your address.** The other settings can stay as they are.
+
+   ```toml title="/etc/ditto-blossom.toml"
+   public_url = "https://blossom.example.com"
+   ```
+
+4. **Start it.**
+
+   ```sh
+   sudo systemctl enable --now ditto-blossom
+   sudo journalctl -u ditto-blossom -f
+   ```
+
+5. **Put HTTPS in front.** It listens on `127.0.0.1:3000`. With Caddy:
+
+   ```text title="Caddyfile"
+   blossom.example.com {
+   	reverse_proxy 127.0.0.1:3000
+   }
+   ```
+
+</Steps>
+
+## [i/sliders-horizontal] Settings to check
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| [i/hard-drive] `data` | `/var/lib/ditto-blossom` | Where files go. If you move it, change `ReadWritePaths` in the service too |
+| [i/file-up] `[upload] max_size` | 2 GiB | Largest file |
+| [i/gauge] `[upload] bytes_per_hour` | 1 GiB | How much one address may upload in an hour |
+| [i/user-check] `[upload] exempt` | None | Hex pubkeys the limits don't apply to |
+| [i/network] `trusted_proxies` | This machine | Proxies whose `X-Forwarded-For` is believed |
+
+## [i/shield] Moderation
+
+Anyone with a Nostr key can upload, so a public server needs looking after.
+Encrypted attachments can't be inspected, by you or by any scanner. For public
+files, ditto-blossom has bans, a dashboard and optional image scanning.
 
 ```sh
-git clone https://github.com/hzrd149/blossom-server
-cd blossom-server
-cp config.example.yml config.yml
+sudo -u ditto-blossom ditto-blossom ban -c /etc/ditto-blossom.toml <sha256>
 ```
 
-**Change the storage rules before you start it.**
+The [README](https://gitworkshop.dev/soapbox.pub/ditto-blossom) covers the
+dashboard, scanning, and handling reports of illegal material.
 
-:::danger[The example config deletes attachments]
-Its rules remove files a week after they were last opened, or a month for
-images. Armada's encrypted attachments all arrive as `application/octet-stream`,
-so every one gets the one-week rule.
-:::
+## [i/truck] Moving from blossom-server
 
-To keep everything, replace the rules with an empty list:
-
-```yaml title="config.yml"
-publicDomain: "blossom.example.com"
-
-storage:
-  backend: local
-  local:
-    dir: ./data/blobs
-  rules: []
-```
-
-Then start it, and point an HTTPS proxy at port 3000:
+This brings over the files and who owns them, and can be run again safely:
 
 ```sh
-docker compose up -d --build
+sudo -u ditto-blossom ditto-blossom import -c /etc/ditto-blossom.toml \
+  --sqlite /path/to/blossom-server/data/sqlite.db \
+  --blobs /path/to/blossom-server/data/blobs
 ```
 
-## Settings to check
+## [i/plug] Use it
 
-| Setting | Why |
-| --- | --- |
-| `storage.rules` | Also decides what is accepted. Once there are any rules, a file that matches none is refused, so keep one for `"*"` or `application/octet-stream` |
-| `publicDomain` | The hostname in returned links, without `https://` |
-| `upload.maxSize` | 2 GB by default |
-| `upload.requireAuth` | Leave it on |
-| `upload.requirePubkeyInRule` | On, only the people listed in a rule can upload. Off, anyone with a Nostr key can |
+<SettingsPane pane="media" />
 
-## Use it
-
-- **For one person:** **Settings › Relays › Media**.
-- **For everyone on your site:** `BLOSSOM_SERVERS` in
+- [i/user] **For one person:** **[i/settings] Settings › [i/waypoints] Relays › Media**.
+- [i/globe] **For everyone on your site:** `BLOSSOM_SERVERS` in
   [Configuration](/self-hosting/configuration/).
 
 List more than one. Files go to all of them, and links use the first.
