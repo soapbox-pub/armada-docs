@@ -1,6 +1,6 @@
 <svg width="1200" height="630" viewBox="0 0 1200 630" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Armada Docs">
 <rect width="1200" height="630" fill="#100b15"/>
-<g transform="translate(-3, -3)">
+<g transform="translate(-3, 83)">
 <g transform="translate(112, 104) scale(2)">
 <path d="M95.4 104.865H32.59c-1.18 0-2.14-.96-2.14-2.14s.96-2.14 2.14-2.14H95.4c1.18 0 2.14.96 2.14 2.14s-.96 2.14-2.14 2.14z" fill="#19e6e6"/>
 <path d="M83.98 115.565H44.01a1.43 1.43 0 1 1 0-2.86h39.97a1.43 1.43 0 1 1 0 2.86z" fill="#19e6e6"/>
@@ -14,53 +14,44 @@
 </g>
 </g>
 <g font-family="'JetBrains Mono','Courier New',monospace" font-size="18" font-weight="700" xml:space="preserve">
-<text x="0" y="459" textLength="1209.6" fill="#19e6e6" opacity="0.05">                                             . .                                                                </text>
-<text x="0" y="459" textLength="1209.6" fill="#19e6e6" opacity="0.07">              .,.,.,.                     .,.   .,.,                        .          ,                        </text>
-<text x="0" y="459" textLength="1209.6" fill="#19e6e6" opacity="0.10">   -,-,   ,-,-       -,-    ,-,-,-,-   -,-          ,-,-,-,-,-,         ,-,- -,-,-,-,-, ,-,-,        -,-,-,-,-,-</text>
-<text x="0" y="459" textLength="1209.6" fill="#19e6e6" opacity="0.14">-~-    ~-~              -~-~        -~-                        ~-~-~-~-~                     ~-~-~-~-           </text>
-<text x="0" y="478" textLength="1209.6" fill="#19e6e6" opacity="0.10">                                              . .                                                               </text>
-<text x="0" y="478" textLength="1209.6" fill="#19e6e6" opacity="0.14">              ,.,.,.                       .,.    ,.,.                       .,.,.                           .,.</text>
-<text x="0" y="478" textLength="1209.6" fill="#19e6e6" opacity="0.20"> ,-,-,-,-,-,-,      -,-        ,-,-,-,-,-,-           -,-,-,-,-,-         -,-     -,-,-,-,-,-,-,         ,-,-   </text>
-<text x="0" y="478" textLength="1209.6" fill="#19e6e6" opacity="0.28">~                      -~-~-~-~                                  -~-~-~-~-                      ~-~   ~-~       </text>
-<text x="0" y="478" textLength="1209.6" fill="#fb4d96" opacity="0.40">                                                                                                   ≈≈≈          </text>
-<text x="0" y="497" textLength="1209.6" fill="#19e6e6" opacity="0.15">                                               . . .                                                            </text>
-<text x="0" y="497" textLength="1209.6" fill="#19e6e6" opacity="0.21">   ,           ,.,                         ,.,.     .,.                        ,.,.,.,.                         </text>
-<text x="0" y="497" textLength="1209.6" fill="#19e6e6" opacity="0.30">,-, ,-,-,-,-,-,   ,-,-          ,-,-,-,-,-,            -,-,   ,-,-,-,       ,-,        -,-,   ,-,-,           ,-</text>
-<text x="0" y="497" textLength="1209.6" fill="#19e6e6" opacity="0.42">                      -~-   -~-~                           ~-~       ~-~-~-~               ~-~     ~-~-~   ~-~  </text>
-<text x="0" y="497" textLength="1209.6" fill="#fb4d96" opacity="0.60">                         ≈≈≈                                                                            ≈≈≈     </text>
-<text x="0" y="516" textLength="1209.6" fill="#19e6e6" opacity="0.20">                                                  . .                                                           </text>
-<text x="0" y="516" textLength="1209.6" fill="#19e6e6" opacity="0.28">,.,.,.                               .,     ,.,.,.   .,.                         .,.,.,.,.,                     </text>
-<text x="0" y="516" textLength="1209.6" fill="#19e6e6" opacity="0.40">      -,-,-,-,-,-,-,-           -,-,-  ,-,-,            -,-       -,-,-,-,-,-,-,-          ,-,                  </text>
-<text x="0" y="516" textLength="1209.6" fill="#19e6e6" opacity="0.56">                     -~-     -~-                           -~-~-~-                            ~-~-~-~-~-~-~-~- -</text>
-<text x="0" y="516" textLength="1209.6" fill="#fb4d96" opacity="0.80">                        ≈≈≈≈≈                                                                                 ≈ </text>
-<text x="0" y="535" textLength="1209.6" fill="#19e6e6" opacity="0.35">.,.,.,                              .,.,.,.,.,.,.,.,.,.,.,                 ,        .,.,.,.,.,.                 </text>
-<text x="0" y="535" textLength="1209.6" fill="#19e6e6" opacity="0.50">      ,-,-,-,-,-,-,              -,-                      ,-,        -,-,-, ,-,-,-,-           -,-              </text>
-<text x="0" y="535" textLength="1209.6" fill="#19e6e6" opacity="0.70">                   ~-~-~      -~-                            ~-~-~-~-                             -~-~-~-~-~-~-~</text>
-<text x="0" y="535" textLength="1209.6" fill="#fb4d96" opacity="1.00">                        ≈≈≈≈≈≈                                                                                  </text>
-<text x="0" y="554" textLength="1209.6" fill="#19e6e6" opacity="0.25">.                                                                                                               </text>
-<text x="0" y="554" textLength="1209.6" fill="#19e6e6" opacity="0.35"> .,.,                               ,.,.,.,.,.       .,.,.,                .,.,.,.,.,.,.,.,.,.,.,.,.            </text>
-<text x="0" y="554" textLength="1209.6" fill="#19e6e6" opacity="0.50">     ,-,                         ,-,          -,-,-,-      ,-,-         -,-                         -,-         </text>
-<text x="0" y="554" textLength="1209.6" fill="#19e6e6" opacity="0.70">        ~-~-~-~-~-~-~-~-      ~-~                              -~-~-~-~-                               -~-     -</text>
-<text x="0" y="554" textLength="1209.6" fill="#fb4d96" opacity="1.00">                        ≈≈≈≈≈≈                                                                            ≈≈≈≈≈ </text>
-<text x="0" y="573" textLength="1209.6" fill="#19e6e6" opacity="0.25">                                                                                   . .                          </text>
-<text x="0" y="573" textLength="1209.6" fill="#19e6e6" opacity="0.35">.,.,                                .,.,.,.,.,.                                ,.,     ,.,.,.,.,.,.,.,.,.       </text>
-<text x="0" y="573" textLength="1209.6" fill="#19e6e6" opacity="0.50">    ,-                           -,-           -,-,-,-,-,-,-,-,-,           ,-,                          -,-    </text>
-<text x="0" y="573" textLength="1209.6" fill="#19e6e6" opacity="0.70">      -~-~-~-~-~-~-~-~-~-~-~-~-~-                                ~-~-~-~-~-~                                -~- </text>
-<text x="0" y="573" textLength="1209.6" fill="#fb4d96" opacity="1.00">                                                                                                               ≈</text>
-<text x="0" y="592" textLength="1209.6" fill="#19e6e6" opacity="0.25">                                                                                      . . . . .                 </text>
-<text x="0" y="592" textLength="1209.6" fill="#19e6e6" opacity="0.35">,.                                   .,.,.,.,.,.,                                 ,.,.         .,.,.,.,.,.,.,., </text>
-<text x="0" y="592" textLength="1209.6" fill="#19e6e6" opacity="0.50">  -,                             ,-,-            ,-,-         -,-,-,           ,-,                             ,</text>
-<text x="0" y="592" textLength="1209.6" fill="#19e6e6" opacity="0.70">    ~-~-     -~-~-~-~-~-~-~-~-~-~                    -~-~-~-~-      ~-~-~-~-~-~                                 </text>
-<text x="0" y="592" textLength="1209.6" fill="#fb4d96" opacity="1.00">        ≈≈≈≈≈                                                                                                   </text>
-<text x="0" y="611" textLength="1209.6" fill="#19e6e6" opacity="0.25">                                                                                           . . . . . .          </text>
-<text x="0" y="611" textLength="1209.6" fill="#19e6e6" opacity="0.35">                                      .,.,.,.,.,.,                                     ,.,            .,.,      </text>
-<text x="0" y="611" textLength="1209.6" fill="#19e6e6" opacity="0.50">,-                 -,-,-,-,-,-,-,-,-,-            ,-,                 ,-,          -,-,                   ,-,-,-</text>
-<text x="0" y="611" textLength="1209.6" fill="#19e6e6" opacity="0.70">  -~-~       ~-~-~-                                  ~-~-~-  ~-~-~-~-~   ~-~-~-~-~-                             </text>
-<text x="0" y="611" textLength="1209.6" fill="#fb4d96" opacity="1.00">      ≈≈≈≈≈≈≈                                              ≈≈                                                   </text>
-<text x="0" y="630" textLength="1209.6" fill="#19e6e6" opacity="0.25">                                                                                                  . . . . . .   </text>
-<text x="0" y="630" textLength="1209.6" fill="#19e6e6" opacity="0.35">                       .,               ,.,.,.,.,.,                                          .,.,            .,.</text>
-<text x="0" y="630" textLength="1209.6" fill="#19e6e6" opacity="0.50">                 ,-,-,-  ,-,-,-,-,-,-,-,           ,-,-                    ,-,-,-,-,-,-,-,-,-                   </text>
-<text x="0" y="630" textLength="1209.6" fill="#19e6e6" opacity="0.70">~-~-        ~-~-~                                      -~-~          -~-~-~                                     </text>
-<text x="0" y="630" textLength="1209.6" fill="#fb4d96" opacity="1.00">    ≈≈≈≈≈≈≈≈                                               ≈≈≈≈≈≈≈≈≈≈                                           </text>
+<text x="0" y="509" textLength="1209.6" fill="#19e6e6" opacity="0.05">                                             . .                                                                </text>
+<text x="0" y="509" textLength="1209.6" fill="#19e6e6" opacity="0.07">              .,.,.,.                     .,.   .,.,                        .          ,                        </text>
+<text x="0" y="509" textLength="1209.6" fill="#19e6e6" opacity="0.10">   -,-,   ,-,-       -,-    ,-,-,-,-   -,-          ,-,-,-,-,-,         ,-,- -,-,-,-,-, ,-,-,        -,-,-,-,-,-</text>
+<text x="0" y="509" textLength="1209.6" fill="#19e6e6" opacity="0.14">-~-    ~-~              -~-~        -~-                        ~-~-~-~-~                     ~-~-~-~-           </text>
+<text x="0" y="528" textLength="1209.6" fill="#19e6e6" opacity="0.10">                                              . . .                                                             </text>
+<text x="0" y="528" textLength="1209.6" fill="#19e6e6" opacity="0.14">              ,.,.,.                       .,.     .,.                        ,.,.,.                          ,.</text>
+<text x="0" y="528" textLength="1209.6" fill="#19e6e6" opacity="0.20"> ,-,-,-,-,-,-,      -,-        ,-,-,-,-,-,-           -,-,-,-,-,-,         ,-,      -,-,-,-,-,-,-          ,-,  </text>
+<text x="0" y="528" textLength="1209.6" fill="#19e6e6" opacity="0.28">~                      -~-~-~-~                                   ~-~-~-~-~                      -~-~   ~-~     </text>
+<text x="0" y="528" textLength="1209.6" fill="#fb4d96" opacity="0.40">                                                                                                     ≈≈≈        </text>
+<text x="0" y="547" textLength="1209.6" fill="#19e6e6" opacity="0.15">                                                 . . .                                                          </text>
+<text x="0" y="547" textLength="1209.6" fill="#19e6e6" opacity="0.21">   ,           ,.,.                          ,.,.     .,.                        ,.,.,.,.,                      </text>
+<text x="0" y="547" textLength="1209.6" fill="#19e6e6" opacity="0.30">,-, ,-,-,-,-,-,    -,-           -,-,-,-,-,-,            -,-,   ,-,-,-,-      ,-,         ,-,-   -,-,-          </text>
+<text x="0" y="547" textLength="1209.6" fill="#19e6e6" opacity="0.42">                      -~-~   ~-~-                            ~-~        -~-~-~                -~-     -~-~-    ~</text>
+<text x="0" y="547" textLength="1209.6" fill="#fb4d96" opacity="0.60">                          ≈≈≈                                                                              ≈≈≈≈ </text>
+<text x="0" y="566" textLength="1209.6" fill="#19e6e6" opacity="0.20">                                                    . .                                                         </text>
+<text x="0" y="566" textLength="1209.6" fill="#19e6e6" opacity="0.28">,.,.,.,                                .,.    ,.,.,.    ,.,.                          ,.,.,.,.,.                </text>
+<text x="0" y="566" textLength="1209.6" fill="#19e6e6" opacity="0.40">       ,-,-,-,-,-,-,-,            -,-,-   -,-,              -,        -,-,-,-,-,-,-,-,          -,-             </text>
+<text x="0" y="566" textLength="1209.6" fill="#19e6e6" opacity="0.56">                      ~-~      -~-                            ~-~-~-~-                             -~-~-~-~-~-~-</text>
+<text x="0" y="566" textLength="1209.6" fill="#fb4d96" opacity="0.80">                         ≈≈≈≈≈≈                                                                                 </text>
+<text x="0" y="585" textLength="1209.6" fill="#19e6e6" opacity="0.25">                                                                                                 .              </text>
+<text x="0" y="585" textLength="1209.6" fill="#19e6e6" opacity="0.35">.,.,.,.                                ,.,.,.,.,.,.,.,.,.,.,.,.                 .,.        ,.,.,   ,.,.         </text>
+<text x="0" y="585" textLength="1209.6" fill="#19e6e6" opacity="0.50">       -,-,-,-,-,-,-,               ,-,                        -,-         -,-,-   -,-,-,-,            -,-      </text>
+<text x="0" y="585" textLength="1209.6" fill="#19e6e6" opacity="0.70">                     ~-~-        ~-~                              -~-~-~-~-                               -~-~  </text>
+<text x="0" y="585" textLength="1209.6" fill="#fb4d96" opacity="1.00">                         ≈≈≈≈≈≈≈≈                                                                             ≈≈</text>
+<text x="0" y="604" textLength="1209.6" fill="#19e6e6" opacity="0.25">.                                                                                                               </text>
+<text x="0" y="604" textLength="1209.6" fill="#19e6e6" opacity="0.35">  ,.,.                                  ,.,.,.,.,.,.      ,.,.,.,                   ,.,.,.,.,.,.,.,.,.,.,.,.,., </text>
+<text x="0" y="604" textLength="1209.6" fill="#19e6e6" opacity="0.50">      -,-                            ,-,            -,-,-,       ,-,-,          -,-,                           ,</text>
+<text x="0" y="604" textLength="1209.6" fill="#19e6e6" opacity="0.70">         -~-~-~-~-~-~-~-~-        ~-~                                 ~-~-~-~-~-                                </text>
+<text x="0" y="604" textLength="1209.6" fill="#fb4d96" opacity="1.00">                          ≈≈≈≈≈≈≈≈                                                                              </text>
+<text x="0" y="623" textLength="1209.6" fill="#19e6e6" opacity="0.25">                                               .                                               . . .            </text>
+<text x="0" y="623" textLength="1209.6" fill="#19e6e6" opacity="0.35"> ,.,                                      .,.,. .,.,.,.                                   .,.,       ,.,.,.,.,.,</text>
+<text x="0" y="623" textLength="1209.6" fill="#19e6e6" opacity="0.50">    ,-,                               ,-,-             -,-,-,-,-,-,-,-,-,-,            -,-                      </text>
+<text x="0" y="623" textLength="1209.6" fill="#19e6e6" opacity="0.70">       ~-~-~-~-~-~-~-~-~-~-~-~    -~-~                                     ~-~-~-~-~-~-                         </text>
+<text x="0" y="623" textLength="1209.6" fill="#fb4d96" opacity="1.00">                              ≈≈≈≈                                                                              </text>
+<text x="0" y="642" textLength="1209.6" fill="#19e6e6" opacity="0.25">                                                  . .                                                 . . . . . </text>
+<text x="0" y="642" textLength="1209.6" fill="#19e6e6" opacity="0.35">,.                                          ,.,.,.   .,.,.                                         .,.          </text>
+<text x="0" y="642" textLength="1209.6" fill="#19e6e6" opacity="0.50">  -,-                                   -,-,              -,-,-           -,-,-,-              ,-,-             </text>
+<text x="0" y="642" textLength="1209.6" fill="#19e6e6" opacity="0.70">     -~-~        -~-~-~-~-~-~-~-~-~-~-~-                       -~-~-~-~-~-       -~-~-~-~-~-~-~                 </text>
+<text x="0" y="642" textLength="1209.6" fill="#fb4d96" opacity="1.00">         ≈≈≈≈≈≈≈≈                                                                                               </text>
 </g>
 </svg>

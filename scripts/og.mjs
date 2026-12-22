@@ -7,7 +7,7 @@ import sharp from "sharp";
 
 const W = 1200;
 const H = 630;
-const TOP = 440;
+const TOP = 490;
 const CELL = 10.8;
 const LINE = 19;
 
@@ -44,7 +44,7 @@ const paths = [...logo.matchAll(/\sd="([^"]+)"/g)].map((match) => match[1]);
 /** The waves are the paths drawn low in the 128-unit box. */
 const isWave = (d) => Number(d.match(/^M[\d.]+[ ,]([\d.]+)/)[1]) > 100;
 
-/** The mark and the words, centred over the sea by `dx` and `dy`. */
+/** The mark and the words, centred on the card by `dx` and `dy`. */
 const art = (dx, dy) => `<g transform="translate(${dx}, ${dy})">
 <g transform="translate(112, 104) scale(2)">
 ${paths.map((d) => `<path d="${d}" fill="${isWave(d) ? "#19e6e6" : "#fb4d96"}"/>`).join("\n")}
@@ -60,7 +60,7 @@ const drawn = await sharp(Buffer.from(`<svg width="${W}" height="${H}" xmlns="ht
   .trim()
   .toBuffer({ resolveWithObject: true });
 const dx = Math.round((W - drawn.info.width) / 2 + drawn.info.trimOffsetLeft);
-const dy = Math.round((TOP + LINE - drawn.info.height) / 2 + drawn.info.trimOffsetTop);
+const dy = Math.round((H - drawn.info.height) / 2 + drawn.info.trimOffsetTop);
 
 const svg = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Armada Docs">
 <rect width="${W}" height="${H}" fill="#100b15"/>
