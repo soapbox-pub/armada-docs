@@ -87,11 +87,13 @@ copies messages between the two. Those copies can be read on the other side, so
 they are no longer private to Armada. Someone who manages the channel has to turn
 this on.
 
-## [i/server] Servers added by address
+## [i/server] NIP-29 and Buzz aren't Concord
 
-Everything above is about communities and direct messages. Armada can also open
-servers run on a single relay, such as Buzz workspaces, for people who already use
-one. Those aren't end-to-end encrypted, so whoever runs one can read it.
+Everything above is about direct messages and Armada's own communities, which use
+[Concord](https://concordprotocol.org). Armada can also open **NIP-29** groups and
+**Buzz** workspaces. These are other formats for group chat on Nostr, separate from
+Concord. Each one lives on a relay that manages its members and messages. They
+aren't end-to-end encrypted, so whoever runs that relay can read them.
 
 Want the technical version? Read the Concord
 [threat model](https://concordprotocol.org/learn/threat-model/).
