@@ -58,6 +58,7 @@ export default defineConfig({
       ],
 
       components: {
+        Search: "./src/components/starlight/Search.astro",
         Header: "./src/components/starlight/Header.astro",
         Sidebar: "./src/components/starlight/Sidebar.astro",
         PageTitle: "./src/components/starlight/PageTitle.astro",

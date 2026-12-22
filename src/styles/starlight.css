@@ -99,7 +99,8 @@ mobile-starlight-toc nav,
 .sidebar-content li a,
 starlight-tabs [role="tablist"],
 starlight-tabs [role="tab"],
-site-search button[data-open-modal],
+.search-open,
+.topbar-get,
 starlight-menu-button button {
   --cut: 0.7rem;
   border: 0;
@@ -164,19 +165,251 @@ starlight-menu-button button {
   white-space: nowrap;
 }
 
+/* The bar's tools are icon buttons until there is room for their words. */
+.search-open,
 .topbar-get {
-  display: none;
-}
-
-/* The app's `.field` well. */
-site-search button[data-open-modal] {
+  display: inline-flex;
+  width: 2rem;
   height: 2rem;
-  background: hsl(var(--foreground) / 0.05);
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0;
+  background: none;
   color: hsl(var(--muted-foreground));
+  font-size: 0.875rem;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
 }
-site-search button[data-open-modal]:hover {
+.search-open .i,
+.topbar-get .i {
+  font-size: 1rem;
+}
+.topbar-get .i {
+  font-size: 1.125rem;
+}
+.search-open:hover,
+.topbar-get:hover {
   background: hsl(var(--foreground) / 0.08);
   color: hsl(var(--foreground));
+}
+.search-word,
+.search-hint,
+.topbar-get span:not(.i) {
+  display: none;
+}
+@media (pointer: coarse) {
+  .search-open,
+  .topbar-get {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+}
+@media (min-width: 72rem) {
+  /* The app's `SearchField` well. */
+  .search-open {
+    width: 13rem;
+    justify-content: flex-start;
+    padding-inline: 0.625rem;
+    background: hsl(var(--foreground) / 0.05);
+  }
+  .search-hint {
+    display: block;
+    margin-inline-start: auto;
+    font-size: 0.6875rem;
+    opacity: 0.7;
+  }
+  .search-word,
+  .topbar-get span:not(.i) {
+    display: block;
+  }
+  .topbar-get {
+    width: auto;
+    padding-inline: 0.625rem;
+  }
+}
+
+/* ── Search ──────────────────────────────────────────────────────────── */
+
+/* The app's command dialog. */
+.search-dialog {
+  width: calc(100% - 2rem);
+  max-width: 32rem;
+  max-height: none;
+  margin: auto;
+  border: 0;
+  padding: 0;
+  background: none;
+  color: hsl(var(--foreground));
+}
+.search-dialog::backdrop {
+  background: rgb(0 0 0 / 0.6);
+  backdrop-filter: blur(4px);
+}
+html:has(.search-dialog[open]) {
+  overflow: hidden;
+}
+.search-panel {
+  --cut: 0.7rem;
+  overflow: hidden;
+  border-radius: 0.55rem;
+  clip-path: polygon(
+    var(--cut) 0,
+    100% 0,
+    100% calc(100% - var(--cut)),
+    calc(100% - var(--cut)) 100%,
+    0 100%,
+    0 var(--cut)
+  );
+  background: hsl(var(--chrome));
+}
+.search-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  border-bottom: 1px solid hsl(var(--foreground) / 0.08);
+  padding-inline: 0.875rem 0.5rem;
+}
+.search-row > .i {
+  font-size: 1.25rem;
+  opacity: 0.5;
+}
+.search-row input {
+  min-width: 0;
+  height: 3rem;
+  flex: 1;
+  border: 0;
+  outline: none;
+  padding: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 1rem;
+}
+.search-row input::placeholder {
+  color: hsl(var(--muted-foreground));
+  opacity: 1;
+}
+.search-close {
+  display: grid;
+  width: 2rem;
+  height: 2rem;
+  place-items: center;
+  border: 0;
+  border-radius: 0.3rem;
+  background: none;
+  color: hsl(var(--muted-foreground));
+  cursor: pointer;
+}
+.search-close:hover {
+  background: hsl(var(--foreground) / 0.08);
+  color: hsl(var(--foreground));
+}
+/* One height, so the panel doesn't jump as results come and go. */
+.search-list {
+  height: min(24rem, 60dvh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-block: 0.25rem 0.5rem;
+  scrollbar-width: thin;
+}
+.search-group {
+  padding: 0.25rem 0.5rem;
+}
+.search-heading {
+  padding: 0.5rem 0.5rem 0.25rem;
+  color: hsl(var(--muted-foreground) / 0.8);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.025em;
+  text-transform: uppercase;
+}
+.search-item {
+  --cut: 0.375rem;
+  position: relative;
+  display: flex;
+  min-height: 2.5rem;
+  align-items: center;
+  gap: 0.625rem;
+  border-radius: 0.3rem;
+  clip-path: polygon(
+    var(--cut) 0,
+    100% 0,
+    100% calc(100% - var(--cut)),
+    calc(100% - var(--cut)) 100%,
+    0 100%,
+    0 var(--cut)
+  );
+  padding: 0.5rem;
+  color: hsl(var(--foreground));
+  font-size: 0.875rem;
+  line-height: 1.35;
+  text-decoration: none;
+}
+.search-item > .i {
+  color: hsl(var(--muted-foreground));
+  font-size: 1.125rem;
+}
+.search-item[aria-selected="true"] {
+  background: hsl(var(--foreground) / 0.08);
+}
+/* The app's `.menu-row` tick. */
+.search-item::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: 0;
+  top: 50%;
+  width: 2px;
+  height: 0;
+  border-radius: 2px;
+  translate: 0 -50%;
+  background: hsl(var(--primary));
+  transition: height 0.12s ease;
+}
+.search-item[aria-selected="true"]::before {
+  height: 55%;
+}
+.search-text {
+  min-width: 0;
+}
+.search-text .search-title {
+  display: block;
+}
+.search-excerpt {
+  display: block;
+  overflow: hidden;
+  color: hsl(var(--muted-foreground));
+  font-size: 0.75rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.search-excerpt mark {
+  background: none;
+  color: hsl(var(--primary));
+  font-weight: 600;
+}
+.search-empty {
+  margin: 0;
+  padding: 1.5rem;
+  font-size: 0.875rem;
+  text-align: center;
+}
+@media (max-width: 49.99rem) {
+  /* Clear of the on-screen keyboard. */
+  .search-dialog {
+    margin-top: 1rem;
+  }
+}
+@media (pointer: coarse) {
+  .search-item {
+    min-height: 2.75rem;
+  }
+  .search-close {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
 }
 
 starlight-menu-button button,
@@ -189,6 +422,10 @@ starlight-menu-button[aria-expanded="true"] button {
 }
 
 @media (max-width: 49.99rem) {
+  /* The foot of every page links to the app too. */
+  .topbar-get {
+    display: none;
+  }
   .page > .header {
     padding-inline-end: calc(var(--sl-menu-button-size) + 1rem);
   }
@@ -197,17 +434,10 @@ starlight-menu-button[aria-expanded="true"] button {
 @media (min-width: 50rem) {
   [data-has-sidebar] .page > .header {
     inset-inline-start: var(--sl-sidebar-width);
-    padding-inline: 0.75rem 0.5rem;
+    padding-inline: 1rem 0.5rem;
   }
   [data-has-sidebar] .topbar-home {
     display: none;
-  }
-  .topbar-get {
-    display: inline-flex;
-  }
-  site-search button[data-open-modal] {
-    width: 15rem;
-    max-width: none;
   }
 }
 

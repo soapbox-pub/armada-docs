@@ -1,10 +1,9 @@
 ---
 /** The app's channel header: the page's icon and name, then the tools. */
-import Search from "@astrojs/starlight/components/Search.astro";
-
 import { LINKS } from "../../consts";
 import { pageOf } from "../../manual";
 import Icon from "../Icon.astro";
+import Search from "./Search.astro";
 
 const { entry, id } = Astro.locals.starlightRoute;
 ---
@@ -18,5 +17,5 @@ const { entry, id } = Astro.locals.starlightRoute;
     <span>{entry.data.title}</span>
   </span>
   <Search />
-  <a class="btn btn-primary btn-sm topbar-get" href={LINKS.app}><Icon name="app:armada" />Open Armada</a>
+  <a class="topbar-get" href={LINKS.app} aria-label="Open Armada"><Icon name="app:armada" /><span>Open Armada</span></a>
 </div>
