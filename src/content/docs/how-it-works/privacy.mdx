@@ -87,15 +87,26 @@ copies messages between the two. Those copies can be read on the other side, so
 they are no longer private to Armada. Someone who manages the channel has to turn
 this on.
 
-:::note[Concord is not NIP-29 or Buzz]
-Communities made in Armada use [Concord](https://concordprotocol.org), which is
-end-to-end encrypted. This page is about those and direct messages.
+## [i/info] Concord, NIP-29 and Buzz
 
-Armada can also open [NIP-29](https://github.com/nostr-protocol/nips/blob/master/29.md)
-groups and [Buzz](https://github.com/block/buzz) workspaces. Those are different
-formats for group chat on Nostr. They aren't end-to-end encrypted: a relay manages
-the members and messages, and whoever runs it can read them.
-:::
+These are three separate formats for group chat on Nostr. Armada's own communities
+use Concord, and everything above about communities is about Concord. Armada can
+open the other two as well, but they work differently.
+
+- **[Concord](https://concordprotocol.org)** is what you get when you make a
+  community in Armada. It is end-to-end encrypted. Members hold the keys, and relays
+  only store scrambled messages, so a community can be kept on several at once.
+- **[NIP-29](https://github.com/nostr-protocol/nips/blob/master/29.md)** is a Nostr
+  standard for groups run by a relay. The relay decides who may post, and enforces
+  the group's rules.
+- **[Buzz](https://github.com/block/buzz)** is a workspace for teams of people and
+  AI agents, made by Block. Each workspace is a relay, and its chat builds on NIP-29.
+
+| | Concord | NIP-29 and Buzz |
+| --- | --- | --- |
+| End-to-end encrypted | Yes | No |
+| Who can read messages | People in the chat | People in the chat, and whoever runs the relay. Some groups are open to anyone |
+| Who enforces the rules | Members' apps | The relay |
 
 Want the technical version? Read the Concord
 [threat model](https://concordprotocol.org/learn/threat-model/).
