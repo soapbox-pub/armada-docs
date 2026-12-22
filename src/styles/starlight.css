@@ -557,7 +557,7 @@ mobile-starlight-toc .dropdown {
 }
 
 /* Code: the app's `CodeBlock`. The filename is a header row, and the copy button
-   sits inside the top corner, shown on hover or always on touch. */
+   sits in the code's top corner, shown on hover or always on touch. */
 .expressive-code .frame {
   --cut: 0.7rem;
   border-radius: 0.55rem;
@@ -568,7 +568,7 @@ mobile-starlight-toc .dropdown {
 .expressive-code .frame pre {
   border-radius: 0;
 }
-.expressive-code .frame:not(.has-title) pre {
+.expressive-code .frame pre {
   padding-inline-end: 2.5rem;
 }
 .expressive-code .frame .ec-line:first-child .code {
@@ -579,10 +579,11 @@ mobile-starlight-toc .dropdown {
 }
 .expressive-code .frame.has-title .header {
   display: flex;
-  min-height: 2.25rem;
+  box-sizing: border-box;
+  height: var(--title-height);
   align-items: center;
   gap: 0.5rem;
-  padding-inline: 1.125rem 3rem;
+  padding-inline: 1.125rem;
   border-bottom: 2px solid hsl(var(--background));
   background: none;
 }
@@ -615,6 +616,13 @@ mobile-starlight-toc .dropdown {
 .expressive-code .frame .copy {
   inset-block-start: 0.25rem;
   inset-inline-end: 0.25rem;
+}
+/* Beside the code it copies, not the filename. */
+.expressive-code .frame.has-title {
+  --title-height: 2.25rem;
+}
+.expressive-code .frame.has-title .copy {
+  inset-block-start: calc(var(--title-height) + 0.25rem);
 }
 .expressive-code .frame .copy button {
   --cut: 0.375rem;
@@ -669,9 +677,6 @@ mobile-starlight-toc .dropdown {
   }
   .expressive-code .frame .copy button::after {
     margin: 0.6875rem;
-  }
-  .expressive-code .frame.has-title .header {
-    min-height: 2.75rem;
   }
 }
 
@@ -780,6 +785,19 @@ starlight-tabs .tab > [role="tab"][aria-selected="true"] {
   color: hsl(var(--tone));
 }
 
+.hint {
+  display: flex;
+  gap: 0.5rem;
+  color: hsl(var(--muted-foreground));
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+.hint > .i {
+  flex-shrink: 0;
+  margin: 0;
+  translate: 0 0.25em;
+}
+
 /* Rows (`Rows.astro`), as in the app's Settings. */
 .rows {
   margin-block: 1.5rem;
@@ -883,7 +901,7 @@ a.row:focus-visible {
 .foot {
   margin-top: 3rem;
 }
-/* The sea leaves the text column to span the page, under the contents list too,
+/* The sea leaves the text column to span the window, behind the side panels,
    and sits at the bottom of the window when the page is short. */
 .main-frame:has(.foot-sea) {
   position: relative;
@@ -893,11 +911,12 @@ a.row:focus-visible {
 .foot-sea {
   position: absolute;
   inset-block-end: 0;
-  inset-inline: var(--sl-content-inline-start, 0) 0;
+  inset-inline: 0;
   display: flex;
   height: 15rem;
   align-items: flex-end;
   justify-content: center;
+  padding-inline-start: var(--sl-content-inline-start, 0);
   padding-bottom: 2rem;
 }
 .foot-sea .sea-canvas {

@@ -7,6 +7,7 @@ sidebar:
 
 import AppTour from "../../../components/mock/AppTour.astro";
 import InviteLink from "../../../components/mock/InviteLink.astro";
+import Hint from "../../../components/docs/Hint.astro";
 import Row from "../../../components/docs/Row.astro";
 import Rows from "../../../components/docs/Rows.astro";
 
@@ -57,9 +58,9 @@ two parts:
 
 <InviteLink />
 
-Your browser sends the first part to the website to open the page, but keeps the
-second part to itself. That way the website helps you join without being able to
-get in.
+When you open the link, the website only sees the first part. Your browser keeps the
+secret code to itself. So whoever runs the website can't use your link to join the
+community or read its messages.
 
 :::tip[An invite link is like a house key]
 Anyone who has the whole link can use it. Send it only to people you'd let in.
@@ -82,7 +83,7 @@ Files you send in a chat are encrypted (scrambled) on your device, then stored o
 is encrypted too. If you can read the message, you can open the file. The media
 server can't do either.
 
-Your profile picture is different. Anyone can see it, so it isn't scrambled.
+<Hint>Your profile picture is public, so it isn't encrypted.</Hint>
 
 ## [i/book-open] Words you'll see
 

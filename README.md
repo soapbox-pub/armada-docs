@@ -34,7 +34,7 @@ schema, so bad frontmatter fails the build rather than shipping.
 | `src/styles/starlight.css` | Starlight restyled as the app: channel list, header bar, panels, tabs, rows, code. |
 | `src/styles/mock.css` | The drawings of the app. |
 | `src/components/starlight/` | The header, sidebar, page banner and footer that replace Starlight's. |
-| `src/components/docs/` | `Rows`, `Row` and `Distros`, for use in `.mdx` pages. |
+| `src/components/docs/` | `Rows`, `Row`, `Hint` and `Distros`, for use in `.mdx` pages. |
 | `src/components/mock/` | Drawings of the app in real markup, using its own labels and marks. Update them when the app changes. |
 | `scripts/externalize-inline-scripts.mjs` | Moves inline scripts into files at build time, since the nsite host's CSP blocks them. |
 | `src/components/` | Brand surfaces ported from the app: the crest, the wordmark, the ASCII sea. |
