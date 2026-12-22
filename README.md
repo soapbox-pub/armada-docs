@@ -12,7 +12,7 @@ npm install
 npm run dev      # http://localhost:4321
 npm run build    # -> dist/
 npm run preview  # serve dist/ exactly as it will be deployed
-npm run deploy   # build, then publish to Nostr as an nsite
+npm run deploy   # build, then publish by hand (CI does it on main)
 ```
 
 `npm run build` is the check: Astro validates the content collection against its
@@ -36,6 +36,7 @@ schema, so bad frontmatter fails the build rather than shipping.
 | `src/components/starlight/` | The header, search, sidebar, page banner and footer that replace Starlight's. |
 | `src/components/docs/` | `Rows`, `Row`, `Hint` and `Distros`, for use in `.mdx` pages. |
 | `src/components/mock/` | Drawings of the app in real markup, using its own labels and marks. Update them when the app changes. |
+| `scripts/og.mjs` | Draws the social card, `public/og.png`. |
 | `scripts/externalize-inline-scripts.mjs` | Moves inline scripts into files at build time, since the nsite host's CSP blocks them. |
 | `src/components/` | Brand surfaces ported from the app: the crest, the wordmark, the ASCII sea. |
 
@@ -53,19 +54,17 @@ snippet the crawler picked itself.
 
 ## Deploying
 
-`npm run deploy` builds and then publishes `dist/` to Nostr as an nsite, live at
+Every push to `main` is built and published by ngit-ci
+(`.ngit/act/workflows/deploy-nsite.yml`) as Team Soapbox's nsite `armada-docs`.
+`.ngit/nsite.json` says where it goes. `scripts/nsite-deploy.sh` and
+`live-hosts.sh` are copies of armada's, which work around a media server being down.
 
-```
-https://03xkhxfn0gy0yig1qoxkzkbstyssj8kaqkpp6xcdum78yedihparmada-docs.nsite.lol/
-```
+`npm run deploy` publishes by hand instead, as whichever account
+`.nsite/config.json` names. That file is gitignored, since it names a signer on one
+machine. The signing key is part of a site's address, so this is a separate site
+from Team Soapbox's. `docs.armada.buzz` shows whichever one its gateway points at.
 
-Everything identifying that deploy lives in `.nsite/config.json`, which is
-gitignored — it names a remote signer by pubkey, which is an account on one
-machine rather than a property of the site. `"id": "armada-docs"` is what makes
-this a *named* site (kind 35128) instead of the signing account's root site
-(kind 15128), which there is only one of per key and which a stray deploy would
-overwrite. `publishRelayList` and `publishServerList` are both `false` for a
-related reason: they rewrite the signer's account-wide NIP-65 and Blossom lists,
+Keep `publishRelayList` and `publishServerList` `false` in both: they rewrite the signer's account-wide NIP-65 and Blossom lists,
 which has nothing to do with this site.
 
 The script pins nsyte to an exact version and runs it through `deno run` rather

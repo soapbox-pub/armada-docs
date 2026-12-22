@@ -1,0 +1,62 @@
+name: Deploy nsite
+
+# Publishes every push to main as Team Soapbox's nsite "armada-docs" (NIP-5A
+# kind 35128), as armada's own deploy-nsite.yml does for the app.
+#
+# NSYTE_BUNKER is the ngit-ci coordinator's shared Soapbox signing session. It is
+# injected only for a maintainer's push, and its pubkey is the site's address. An
+# empty one fails the job, or the site would silently stay on an older build.
+
+on:
+  push:
+    branches: [main]
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+
+      # ngit-ci fetches only the pushed commit, and "Last updated" is read from
+      # each page's history. Without it every page shows today's date, so a
+      # failure here is not worth failing the deploy for.
+      - name: Fetch the history
+        run: |
+          if [ "$(git rev-parse --is-shallow-repository)" = true ]; then
+            for host in relay.ngit.dev git.shakespeare.diy gitnostr.com; do
+              timeout 60 git fetch --unshallow "https://$host/npub10qdp2fc9ta6vraczxrcs8prqnv69fru2k6s2dj48gqjcylulmtjsg9arpj/armada-docs.git" main && break
+            done
+          fi
+          echo "shallow: $(git rev-parse --is-shallow-repository)"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+
+      # Before the build, so a missing secret or a config nsyte refuses costs
+      # seconds. nsyte is part of the coordinator's image (armada's
+      # .ngit/ci-image); below 0.28.0 it can publish an event no gateway reads.
+      - name: Check nsyte and its config
+        env:
+          NSYTE_BUNKER: ${{ secrets.NSYTE_BUNKER }}
+        run: |
+          set -eu
+          : "${NSYTE_BUNKER:?NSYTE_BUNKER is not set; ask the ngit-ci operator to provision it for this repository.}"
+          version="$(NO_COLOR=1 nsyte --version | sed 's/\x1b\[[0-9;]*m//g' | awk 'NR == 1 { print $2 }')"
+          echo "nsyte $version"
+          test "$(printf '%s\n0.28.0\n' "$version" | sort -V | head -1)" = 0.28.0
+          nsyte validate --file .ngit/nsite.json
+
+      - run: npm ci
+
+      - run: npm run build
+
+      # act ignores a job's timeout-minutes, so this step's is the real deadline.
+      - name: Publish to Blossom and relays
+        timeout-minutes: 16
+        env:
+          NSYTE_BUNKER: ${{ secrets.NSYTE_BUNKER }}
+          NSITE_CONFIG: .ngit/nsite.json
+          NSITE_DEPLOY_TIMEOUT: "420"
+        run: scripts/nsite-deploy.sh dist --config .ngit/nsite.json
