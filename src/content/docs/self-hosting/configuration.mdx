@@ -27,7 +27,7 @@ BLOSSOM_SERVERS = "https://armada.example.com/,https://blossom.ditto.pub/"
 | Name | What it sets |
 | --- | --- |
 | [i/tag] `APP_NAME` | The app's name |
-| [i/waypoints] `RELAYS` | Every default relay: accounts, search, new communities, backups of each user's community list |
+| [i/waypoints] `RELAYS` | Every default relay: accounts, finding people by name, new communities, backups of each user's community list |
 | [i/flower-2] `BLOSSOM_SERVERS` | Default media servers. The first is preferred |
 | [i/app/hub] `CONCORD_AV_SERVERS` | Voice servers. Empty turns them off |
 | [i/app/hive] `CONCORD_IROH_RELAYS` | Relays for peer-to-peer calls |
@@ -37,9 +37,17 @@ BLOSSOM_SERVERS = "https://armada.example.com/,https://blossom.ditto.pub/"
 These are defaults. People can change relays, media servers and the voice server
 in Settings. Nothing here is secret, because every visitor's browser reads it.
 
-:::caution[Your relay alone]
-With only your relay in `RELAYS`, losing the server loses every user's list of
-communities. Search also finds nothing, since this relay has no text search.
+:::caution[List a second relay]
+Armada saves each person's list of communities, encrypted, on the relays in
+`RELAYS`, so it follows them to a new device. If yours is the only relay and you
+lose its data, anyone who signs in on a new device finds an empty list. Add a second
+relay, or [keep backups](/self-hosting/operating/).
+:::
+
+:::note[Finding people by name]
+Searching messages happens on each person's device and works with any relay. Looking
+up someone new by name asks a relay, and the built-in one can't do that. Add a relay
+with search, such as `wss://relay.ditto.pub`, if you want it.
 :::
 
 :::caution[Keep a public Blossom server]

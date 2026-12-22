@@ -1,6 +1,6 @@
 ---
 title: Nostr relay
-description: Run a standalone Nostr relay for Armada with ditto-relay, what a relay needs to support to carry Armada communities, and how to use it from the app.
+description: Run a standalone Nostr relay for Armada with ditto-relay, what a relay needs to support Armada communities, and how to use it from the app.
 ---
 
 import { TabItem } from "@astrojs/starlight/components";
@@ -9,7 +9,7 @@ import SettingsPane from "../../../components/mock/SettingsPane.astro";
 
 :::note
 [armada-stack](/self-hosting/armada-stack/) already includes a relay. Run a
-separate one for general Nostr use, for text search, or on its own machine.
+separate one for general Nostr use, for finding people by name, or on its own machine.
 :::
 
 ## [i/download] ditto-relay
@@ -72,7 +72,7 @@ For HTTPS it needs ports 80 and 443. To use a reverse proxy instead, leave out
 
 ## [i/list-checks] Other relays
 
-Any general-purpose relay can carry Armada communities, such as
+Any general-purpose relay works with Armada communities, such as
 [strfry](https://github.com/hoytech/strfry) or
 [nostr-rs-relay](https://github.com/scsibug/nostr-rs-relay). Check that it:
 

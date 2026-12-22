@@ -1,76 +1,87 @@
 ---
 title: What each server sees
-description: No server can read an Armada community's messages, files or calls. What relays, media servers and voice servers do handle, and what is left outside the encryption.
+description: Servers can't read your Armada messages, open your files or listen to your calls. A plain guide to what they can tell, and what is public.
 ---
 
 import Row from "../../../components/docs/Row.astro";
 import Rows from "../../../components/docs/Rows.astro";
 import WireView from "../../../components/mock/WireView.astro";
 
-**No server can read your messages, open your files or listen to your calls.**
-They are encrypted on your device and decrypted on the devices of the people they
-are for. That holds for every server Armada uses, including one you host yourself.
+**Servers can't read your messages, open your files or listen to your calls.**
+Your device scrambles them before sending, and only the people in the chat can
+unscramble them. This is true even if you run the server yourself.
 
 <WireView />
 
-## [i/lock] What nobody in between can see
+## [i/lock] What stays private
 
 <Rows>
-  <Row icon="messages-square" tone="success" title="Messages">
-    Text, replies, reactions, edits and polls, in communities and direct messages.
+  <Row icon="messages-square" tone="success" title="Your messages">
+    Including replies, reactions, edits and polls.
   </Row>
-  <Row icon="image" tone="success" title="Attachments">
-    Encrypted before upload. The media server stores scrambled bytes.
+  <Row icon="image" tone="success" title="Files you send in a chat">
+    They are encrypted before upload. The server never gets the key.
   </Row>
-  <Row icon="phone" tone="success" title="Calls">
-    Voice, video and screens. The voice server passes on packets it can't decrypt.
+  <Row icon="phone" tone="success" title="Your calls">
+    Voice, video and anything you share from your screen.
   </Row>
-  <Row icon="users" tone="success" title="Who is in a community">
-    Its name, channels, roles and member list are encrypted too.
+  <Row icon="users" tone="success" title="Your communities">
+    Their names, their channels and who is in them.
   </Row>
 </Rows>
 
-## [i/mail] What is on the envelope
+## [i/image] Why the server can't open your files
 
-A server has to receive a sealed message in order to pass it on. So it can tell
-that something arrived, as a postal worker can tell a letter did, without knowing
-what it says.
+1. Your device makes a new key for each file, and encrypts the file with it.
+2. The encrypted file goes to the media server. Without the key, it is only noise.
+3. The key goes inside your chat message, and that message is encrypted too.
+4. Your friend's app decrypts the message, finds the key, and uses it to open the
+   file.
 
-| Server | Handles | Never learns |
+So to see a picture, you have to be able to read the message it was sent in. The
+media server never has that message or the key.
+
+## [i/mail] What a server can tell
+
+Think of a letter in a sealed envelope. The post office knows a letter came, but
+not what it says. Servers are the same.
+
+| Server | It can tell | It can't tell |
 | --- | --- | --- |
-| [i/waypoints] Relay | Sealed events: when each arrived and roughly how big it is | What it says, who wrote it, or which community it's for |
-| [i/flower-2] Media server | Sealed files, their size, and the key that uploaded them | What is in them |
-| [i/app/hub] Voice server | Sealed audio and video, and how many are connected | What is said or shown, names, or which community it is |
-| [i/globe] Web host | A request for the app | Your key, or the part of an invite after the `#` |
+| [i/waypoints] Relay | When a message arrived, and roughly how long it is | What it says, who wrote it, or which community it's from |
+| [i/flower-2] Media server | How big a file is, and which account uploaded it | What the file is. It has no key to open it |
+| [i/app/hub] Voice server | How many people are in a call, and when | What anyone says or shows, or their names |
+| [i/app/hive] iroh relay | Which devices are connected in a peer-to-peer call, and when | What anyone says or shows, or their names |
+| [i/globe] Armada's website | That you opened it | Your secret key, or the secret half of an invite link |
 
-Like any website, each one also sees the IP address you connect from. To hide
-that, use a VPN or Tor. An [armada-stack](/self-hosting/armada-stack/) server has
-an onion address built in.
+A relay can also notice that one chat is busier than another. It can't tell which
+chat it is.
 
-A channel keeps the same address on a relay until its community changes keys, so
-a relay can count how busy that address is. It can't tell what the address is.
+**Your IP address.** Every website and server you connect to sees this number,
+which hints at roughly where you are. Armada's servers see it too. A VPN or Tor
+hides it.
 
-## [i/globe] What is public on purpose
+## [i/globe] What anyone can see
 
-- [i/circle-user] **Your profile.** Your name, picture and follows are ordinary
-  public Nostr events, so other apps can show them.
-- [i/link] **Images linked from other sites** load from those sites, which see
-  your IP address as they would in a browser.
-  **[i/settings] Settings › [i/shield-check] Privacy & safety** can send them
-  through a proxy.
+- [i/circle-user] **Your profile.** Your name, picture and who you follow are public,
+  so people can find you.
+- [i/link] **Pictures linked from other websites.** To show one, Armada loads it from
+  that website, which then sees your IP address. You can prevent this in
+  **[i/settings] Settings › [i/shield-check] Privacy & safety** by turning on a proxy,
+  which fetches pictures for you.
 
-## [i/users] What members can see
+## [i/users] What people in the chat can see
 
-Members are inside the encryption. Anyone in a community can read its public
-channels, see the member list, and copy what they read. Disappearing messages
-limit what is left behind later, not what someone in the room can save.
+Everything you post there. Anyone in a chat can also copy it or take a screenshot,
+and disappearing messages can't stop that.
 
-## [i/cable] What a bridge changes
+## [i/cable] When a community is linked to Discord or Matrix
 
-A bridge is the exception. It copies messages out of the encrypted community to
-[Discord](/self-hosting/discord-bridge/) or [Matrix](/self-hosting/matrix-bridge/),
-where they can be read. Nothing crosses until someone who can manage the channel
-approves it.
+A community can be linked to [Discord](/self-hosting/discord-bridge/) or
+[Matrix](/self-hosting/matrix-bridge/) by something called a **bridge**, which
+copies messages between the two. Those copies can be read on the other side, so
+they are no longer private to Armada. Someone who manages the channel has to turn
+this on.
 
-The protocol's own [threat model](https://concordprotocol.org/learn/threat-model/)
-goes into more depth.
+Want the technical version? Read the Concord
+[threat model](https://concordprotocol.org/learn/threat-model/).

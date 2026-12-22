@@ -1,55 +1,59 @@
 ---
 title: Calls
-description: How Armada sets up voice, video and screen sharing over LiveKit or iroh, which voice server a call uses, and what the marks beside each person mean.
+description: How to understand voice and video calls in Armada. The two ways a call connects, what the icons beside each name mean, and why you might not hear someone.
 ---
 
 import CallMap from "../../../components/mock/CallMap.astro";
 import SettingsPane from "../../../components/mock/SettingsPane.astro";
 import VoiceRoster from "../../../components/mock/VoiceRoster.astro";
 
-Any channel can hold a call. Audio, video and screens are encrypted on your device
-with keys only members can work out, whichever way they travel.
+You can talk, turn on your camera or share your screen in a channel. Only the
+people in that channel can see or hear you. The servers in between can't.
+
+A call can connect in two ways. Armada picks one for you.
 
 <CallMap />
 
 ## [i/app/hub] Through a voice server
 
-Most calls go through a [LiveKit](https://livekit.io) server. A small **broker** in
-front of it hands out tickets: you prove you hold the channel's key and get a
-ticket for one room. The broker never learns which community the room belongs to.
+This is the usual way. Everyone connects to one server, and it passes the sound and
+video along to everyone else. It can't listen in, because everything is scrambled.
+The server runs a program called [LiveKit](https://livekit.io), so that is the name
+you'll see in the app.
 
 ## [i/app/hive] Peer to peer
 
-Members can also link to each other over [iroh](https://iroh.computer). Armada does
-this when no voice server answers, when someone joins from an app that calls this
-way, such as Vector, or when you turn on
+Here there is no voice server. Your device sends your voice to each person
+separately, using something called [iroh](https://iroh.computer). Small servers
+called **iroh relays** pass it along. They can't listen in either.
+
+Armada does this when it can't reach a voice server, or when a friend calls from
+another app that only works this way, such as Vector. You can also choose it in
 **[i/settings] Settings › [i/mic] Voice › Peer-to-peer calls**.
 
-It suits small calls: up to 15 people, fewer with cameras or screens on, because
-everyone receives your voice and video separately. Direct links show your IP
-address to the members you call.
+- [i/users] **Best for small calls.** It works with up to 15 people, and fewer with
+  cameras on.
+- [i/shield-check] **It doesn't show your IP address** to the people you call. The iroh
+  relay sees it, and they only see the relay.
 
-## [i/list-checks] Reading the roster
+## [i/list-checks] What the icons mean
 
 <VoiceRoster />
 
-## [i/git-fork] Which voice server is used
+## [i/headphones] If you can't hear someone
 
-1. If the community lists voice servers, calls use those and nothing else.
-2. Otherwise each member's app uses the one in **[i/settings] Settings › [i/mic] Voice**.
+You may be on different voice servers. That makes two separate calls, even in the
+same channel. Armada tells you when this happens, and you can press **Join them** to
+switch.
+
+:::tip[If you run the community]
+Pick one voice server for everybody, and this can't happen. It's in the community's
+**Settings › Network**.
+:::
+
+If the community hasn't picked one, each person's app uses the server set in
+**[i/settings] Settings › [i/mic] Voice**. Most people never need to change it.
 
 <SettingsPane pane="voice" />
 
-:::caution[Two servers means two calls]
-Members on different voice servers can't hear each other. Armada tells you when
-members are "on another voice server" and offers to **Join them**. To keep
-everyone together, set the community's own in its **Settings › Network**.
-:::
-
-## [i/mic-off] Muting and removing
-
-A voice server can't tell members apart, so it can't enforce a mute. Each member's
-app does that, by not playing someone who has been muted. Removing someone from the
-community and changing its key also shuts them out of its calls.
-
-[CORD-07](https://concordprotocol.org/spec/cord-07/) is the full specification.
+Want the technical version? Read the [Concord calls spec](https://concordprotocol.org/spec/cord-07/).

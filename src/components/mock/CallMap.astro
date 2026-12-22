@@ -14,19 +14,19 @@ const maps = [
   {
     via: "sfu" as const,
     title: "Voice server",
-    text: "Everyone sends to one server, which passes it on.",
+    text: "Everyone connects to one server, which passes your voice along.",
     lines: PEOPLE.map((p) => [p, HUB]),
   },
   {
     via: "p2p" as const,
     title: "Peer to peer",
-    text: "Everyone sends to everyone else.",
+    text: "Your voice goes to each person separately, passed along by iroh relays.",
     lines: PEOPLE.map((p, n) => [p, PEOPLE[(n + 1) % 3]]),
   },
 ];
 ---
 
-<Figure alt="Left: three people in a call, each linked to a LiveKit server in the middle. Right: the same three linked directly to each other over iroh. Every link carries a lock.">
+<Figure alt="Left: three people in a call, each linked to a LiveKit server in the middle. Right: the same three each linked to the others, through iroh relays. In both, only the people in the call can hear it.">
   <div class="m-calls">
     {
       maps.map(({ via, title, text, lines }) => (
@@ -55,9 +55,15 @@ const maps = [
                 <Icon name="app:hub" />
               </span>
             )}
+            {via === "p2p" &&
+              lines.map(([a, b]) => (
+                <span class="m-relay m-node" style={`left:${(a.x + b.x) / 4}%;top:${(a.y + b.y) / 3}%`}>
+                  <Icon name="waypoints" />
+                </span>
+              ))}
           </div>
           <span class="m-call-text">{text}</span>
-          <span class="m-call-lock"><Icon name="lock" />Encrypted on each member's device</span>
+          <span class="m-call-lock"><Icon name="lock" />Only people in the call can hear it</span>
         </div>
       ))
     }

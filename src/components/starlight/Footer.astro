@@ -1,5 +1,5 @@
 ---
-/** Previous and next, then the sea with the site's links afloat on it. */
+/** Previous and next, then a sea across the bottom of the page with the site's links afloat on it. */
 import LastUpdated from "@astrojs/starlight/components/LastUpdated.astro";
 import Pagination from "@astrojs/starlight/components/Pagination.astro";
 
@@ -9,9 +9,9 @@ import Sea from "../Sea.astro";
 
 <footer class="foot">
   <Pagination />
+  <div class="foot-meta"><LastUpdated /></div>
   <div class="foot-sea">
     <Sea seed="harbour" />
     <FootLinks />
   </div>
-  <div class="foot-meta"><LastUpdated /></div>
 </footer>

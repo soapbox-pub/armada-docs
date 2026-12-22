@@ -28,7 +28,7 @@ export const MANUAL: Chapter[] = [
     pages: [
       { id: "self-hosting", icon: "server", hue: 190 },
       { id: "self-hosting/armada-stack", icon: "layers", hue: 330 },
-      { id: "self-hosting/armada-podman", icon: "si:podman", hue: 280 },
+      { id: "self-hosting/armada-podman", icon: "container", hue: 280 },
       { id: "self-hosting/configuration", icon: "sliders-horizontal", hue: 45 },
       { id: "self-hosting/operating", icon: "wrench", hue: 20 },
     ],

@@ -500,6 +500,17 @@
   position: absolute;
   translate: -50% -50%;
 }
+/* The iroh relay each peer-to-peer link runs through. */
+.m-relay {
+  display: grid;
+  width: 1.5rem;
+  height: 1.5rem;
+  place-items: center;
+  border-radius: 50%;
+  background: hsl(var(--background));
+  color: hsl(var(--success));
+  font-size: 0.8125rem;
+}
 .m-server {
   display: flex;
   width: 3rem;

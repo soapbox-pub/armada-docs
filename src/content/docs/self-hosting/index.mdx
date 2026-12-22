@@ -15,7 +15,7 @@ don't need a database, a reverse proxy or Docker.
   <Row icon="layers" tone="primary" title="armada-stack" href="/self-hosting/armada-stack/">
     On a Linux server of its own. One command, about a minute.
   </Row>
-  <Row icon="si:podman" tone="accent2" title="armada-podman" href="/self-hosting/armada-podman/">
+  <Row icon="container" tone="accent2" title="armada-podman" href="/self-hosting/armada-podman/">
     The same program in a rootless container, for a machine that does other things.
   </Row>
 </Rows>
@@ -52,12 +52,12 @@ don't need a database, a reverse proxy or Docker.
 | Port | For |
 | --- | --- |
 | 80/tcp, 443/tcp | The site, the relay and uploads |
-| 7881/tcp, 7882/udp | Calls. Without them calls connect and stay silent |
+| 7881/tcp, 7882/udp | Calls. If these are closed, people can join a call but not hear each other |
 
 ## [i/scale] What hosting changes
 
 You choose the name, the default servers and how long things are kept. You don't
-get to read your users' communities, because the relay holds only ciphertext.
+get to read your users' communities, because they are encrypted before they reach your server.
 
 People don't have to use your site to use your server. The regular Armada apps
 can add your relay under **[i/settings] Settings › [i/waypoints] Relays**, your voice server under

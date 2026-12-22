@@ -1,6 +1,6 @@
 ---
 title: How Armada works
-description: Keys instead of accounts, relays that only carry ciphertext, and communities whose membership is a shared key. A plain-language tour of Armada.
+description: Armada explained for newcomers. What your secret key is, where your messages are kept, how invite links work, and who can read what you write.
 sidebar:
   label: Overview
 ---
@@ -10,72 +10,99 @@ import InviteLink from "../../../components/mock/InviteLink.astro";
 import Row from "../../../components/docs/Row.astro";
 import Rows from "../../../components/docs/Rows.astro";
 
-Armada is a community chat app: channels, roles, threads, voice and invites. It
-is open source, end-to-end encrypted, and runs on [Nostr](https://github.com/nostr-protocol/nostr)
-relays. Servers carry your messages, but none of them can read a message, list a
-community's members, or decide who is in charge.
+Armada is a group chat app. You join communities, talk in channels, and hop into
+calls, much like Discord.
+
+The big difference is privacy. Your messages are scrambled before they leave your
+phone or computer, and only the people in the chat can unscramble them. The
+company running a server can't read them. Neither can we.
 
 <AppTour />
 
-## [i/key-round] Your account is a key
+## [i/key-round] You sign in with a secret key
 
-Signing up makes a key pair. The public half is who you are, and the private
-half signs what you do. No company holds the account, so nobody can suspend it,
-and nobody can reset it either.
+Most apps give you a username and password, and keep your account on their
+computers. Armada gives you a **secret key** instead. It is one long password that
+the app makes for you when you sign up.
 
-:::caution[Back up your key]
-Whoever has the private key is you. If you lose it and have no backup, the
-account is gone, along with any community you own.
+- [i/log-in] **It is how you sign in**, on every phone and computer you use.
+- [i/user-check] **It is your account.** No company holds a copy, so nobody can
+  close your account or lock you out.
+- [i/circle-help] **There is no "forgot password".** Nobody can reset it for you.
+
+:::caution[Save your secret key]
+Keep a copy somewhere safe, such as a password manager. If you lose it, you lose
+your account. If someone else gets it, they can use your account. Never share it.
 :::
 
-The same key works on web, desktop and mobile, and in other Nostr apps. Your
-settings and list of communities are stored encrypted on relays, which is how
-they reach your other devices.
+Armada is built on [Nostr](https://github.com/nostr-protocol/nostr), a network that
+many apps share. The same secret key signs you in to other Nostr apps too.
 
-## [i/waypoints] Relays carry the messages
+## [i/waypoints] Your messages are kept on relays
 
-A relay is a server that stores events and hands them to whoever asks. Armada
-uses several at once, so one going down doesn't take your communities with it.
+A **relay** is a server that stores messages, so your friends can get them even
+when you're offline. It stores them scrambled, so it can't read them.
 
-- [i/house] **Home relays** store your profile, follows and settings. Yours are in
-  **[i/settings] Settings › [i/waypoints] Relays**.
-- [i/users] **A community's relays** hold its messages. The list belongs to the
-  community and comes with the invite, so members use the same ones wherever they
-  signed up. It is in the community's **[i/settings] Settings › [i/radio] Network**.
+Armada uses several relays at once. If one breaks, the others still have your
+messages. You don't have to set anything up. If you'd like to choose your own:
 
-## [i/users] A community is a shared key
+- [i/house] **For your account:** open **[i/settings] Settings › [i/waypoints] Relays**.
+- [i/users] **For a community you run:** open its **[i/settings] Settings › [i/radio] Network**.
 
-Communities use the [Concord protocol](https://concordprotocol.org).
+## [i/ticket] You join with an invite link
+
+Every community has a link that lets people in. A friend can send you one, or you
+can find public communities on Armada's **[i/compass] Discover** page. The link has
+two parts:
 
 <InviteLink />
 
-- [i/ticket] **Having the key makes you a member.** An invite link carries it after
-  the `#`, a part browsers never send to a server.
-- [i/crown] **Signatures decide who is in charge.** Every role, grant and ban is
-  signed, and each member's app checks that it traces back to the owner.
-- [i/ban] **Removing someone can mean changing the key.** A ban hides them at once.
-  Giving everyone else a new key is what stops them reading on.
-- [i/lock] **Private channels** have keys of their own, given only to the people
-  let in.
+Your browser sends the first part to the website to open the page, but keeps the
+second part to itself. That way the website helps you join without being able to
+get in.
 
-Because it is a protocol, the same community opens in
-[other Concord apps](https://concordprotocol.org/clients/) too.
+:::tip[An invite link is like a house key]
+Anyone who has the whole link can use it. Send it only to people you'd let in.
+:::
 
-## [i/image] Files go to media servers
+## [i/crown] The owner decides who can do what
 
-Pictures and files are uploaded to [Blossom](/self-hosting/blossom/) servers,
-which store them by hash. In a community or a direct message they are encrypted
-first, and the server holds only scrambled bytes. Public things, such as your
-profile picture, are not encrypted.
+Whoever makes a community owns it. They can give people roles, such as moderator,
+and each role says what its members may do.
+
+- [i/lock] **Private channels** are only for the people or roles picked for them.
+  Nobody else can read what's inside.
+- [i/ban] **Banning someone** removes them. If the button says **Ban & lock out**, it
+  also changes the community's lock, so they can't read anything written after that.
+
+## [i/image] Pictures and files
+
+Files you send in a chat are encrypted (scrambled) on your device, then stored on a
+**media server**. The key that unscrambles a file is inside the chat message, which
+is encrypted too. If you can read the message, you can open the file. The media
+server can't do either.
+
+Your profile picture is different. Anyone can see it, so it isn't scrambled.
+
+## [i/book-open] Words you'll see
+
+| Word | What it means |
+| --- | --- |
+| [i/lock] End-to-end encrypted | Scrambled on your device, and unscrambled only on the devices of the people you're talking to |
+| [i/key-round] Secret key | The long password that is your account. It starts with `nsec` |
+| [i/at-sign] Public key | Your address, safe to share. It starts with `npub` |
+| [i/waypoints] Relay | A server that stores messages |
+| [i/flower-2] Blossom | The kind of media server Armada uses for files |
+| [i/users] Concord | The set of rules Armada's communities follow. [Other apps](https://concordprotocol.org/clients/) that follow it can open the same communities |
 
 <Rows title="Keep reading">
   <Row icon="eye-off" tone="primary" title="What each server sees" href="/how-it-works/privacy/">
-    Never your messages. Here is what's left.
+    Nobody else can read your messages. Here is what they can tell.
   </Row>
   <Row icon="phone" tone="success" title="Calls" href="/how-it-works/calls/">
     Voice, video and screen sharing.
   </Row>
   <Row icon="server" tone="accent2" title="Self-hosting" href="/self-hosting/">
-    Run the servers yourself.
+    For people who want to run their own server.
   </Row>
 </Rows>

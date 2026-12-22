@@ -4,15 +4,15 @@ import Icon from "../Icon.astro";
 import Figure from "./Figure.astro";
 ---
 
-<Figure alt="An invite link. The part before the # goes to the web server. The part after it is the community's key and stays on your device.">
+<Figure alt="An invite link. The first part tells the website which page to open. The second part, after the #, is a secret code that lets you in, and the website never sees it.">
   <div class="m-link">
     <span class="m-link-part">
       <code>armada.buzz/invite/naddr1qvz…</code>
-      <span><Icon name="globe" />Finds the invite. The web server sees this.</span>
+      <span><Icon name="globe" />Which invite to open</span>
     </span>
     <span class="m-link-part m-link-key">
       <code>#kQ3x9fT…</code>
-      <span><Icon name="key-round" />The key. It never leaves your device.</span>
+      <span><Icon name="key-round" />The secret code that lets you in</span>
     </span>
   </div>
 </Figure>

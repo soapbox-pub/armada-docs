@@ -1,5 +1,5 @@
 ---
-/** The same three messages on a member's screen, and on the relay carrying them. */
+/** The same three messages on a member's screen, and on the relay storing them. */
 import Icon from "../Icon.astro";
 import Figure from "./Figure.astro";
 import Message from "./Message.astro";
@@ -10,11 +10,11 @@ const SEALED = ["AqT3v0Zk1RxW8pLs5yUe+Jd7", "Ag9mXc2/HbQ4nVt6KoFz0rEi", "Aj5sNw7
 
 <Figure
   alt="Two views of the same three messages. In Armada they are readable. On the relay each one is only scrambled characters."
-  caption="The same three messages, in the channel and on the relay that carries them."
+  caption="The same three messages. Your friends can read them. The relay storing them can't."
 >
   <div class="m-wire">
     <div class="m-panel">
-      <span class="m-view"><Icon name="users" />What members see</span>
+      <span class="m-view"><Icon name="users" />What your friends see</span>
       <Message name="juno" time="now">dinner at ours on friday?</Message>
       <Message name="mochi" time="now">yes!! bringing dessert</Message>
       <Message name="nullbyte" time="now">here's the address</Message>
